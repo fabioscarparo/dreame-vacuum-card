@@ -1,5 +1,7 @@
 // Unit tests for MapLoader: timeout recovery, dispose/reconnect, retry after failure,
 // frame-key updates, and preserving the active path across upstream omission frames.
+// Each test waits for a number of finished downloads, not for a fixed time, so a
+// slow or busy machine (CI runs the test files in parallel) cannot fail them.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -48,6 +50,23 @@ function fakeHass(fetchWithAuth: NonNullable<HomeAssistant["fetchWithAuth"]>): H
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Waits until `cond` holds, for at most `ms`. Tests wait for downloads to finish rather
+ * than for a fixed time: on a busy CI runner, timers and PNG decoding run late.
+ */
+async function until(cond: () => boolean, ms = 1000) {
+  const end = Date.now() + ms;
+  while (!cond() && Date.now() < end) await wait(2);
+}
+
+/** A MapLoader with its timings, and the count of downloads it finished (decoded or failed). */
+function countingLoader(minInterval: number, fetchTimeout: number, retryDelay: number) {
+  const out = { done: 0, loader: undefined as unknown as MapLoader };
+  // onChange also fires when a first download starts (loading = true): only count the ends
+  out.loader = new MapLoader(() => { if (!out.loader.loading) out.done++; }, minInterval, fetchTimeout, retryDelay);
+  return out;
+}
+
 test("a hung fetch times out and does not block later map updates", async () => {
   let calls = 0;
   const hass = fakeHass((_url, init) => {
@@ -59,12 +78,14 @@ test("a hung fetch times out and does not block later map updates", async () => 
     }
     return Promise.resolve(new Response(makeMapPng(fakeMap([[10, 20, 30, 40]])) as BodyInit, { status: 200 }));
   });
-  const loader = new MapLoader(() => {}, 10, 30, 10);
+  const counter = countingLoader(10, 30, 10);
+  const { loader } = counter;
   loader.update(hass, "/map?v=1");
   await wait(10);
   // Queue a newer frame while the first fetch is hanging
   loader.update(hass, "/map?v=2");
-  await wait(90);
+  // The first download times out, then the queued one runs
+  await until(() => counter.done === 2);
   assert.equal(calls, 2);
   assert.equal(loader.error, undefined);
   assert.deepEqual(loader.map?.paths, [[10, 20, 30, 40]]);
@@ -77,19 +98,21 @@ test("dispose while queued or in-flight allows updates to resume after reconnect
     calls++;
     return Promise.resolve(new Response(makeMapPng(fakeMap([[10, 20, 30, 40]])) as BodyInit, { status: 200 }));
   });
-  const loader = new MapLoader(() => {}, 50, 1000, 10);
+  const counter = countingLoader(50, 1000, 10);
+  const { loader } = counter;
   // First fetch succeeds and arms minInterval throttle
   loader.update(hass, "/map?v=1");
-  await wait(15);
+  await until(() => counter.done === 1);
   assert.equal(calls, 1);
   // Second URL is queued behind throttle, then card disconnects before timer fires
   loader.update(hass, "/map?v=2");
   loader.dispose();
+  // Nothing may start after dispose: a fixed wait past the throttle window
   await wait(60);
   assert.equal(calls, 1);
   // Card reconnects and receives the same v=2 URL: must not be stuck as already queued
   loader.update(hass, "/map?v=2");
-  await wait(20);
+  await until(() => counter.done === 2);
   assert.equal(calls, 2);
   loader.dispose();
 });
@@ -101,13 +124,14 @@ test("failed fetch does not poison loadedKey and retries on subsequent update", 
     if (calls === 1) return Promise.resolve(new Response("err", { status: 503 }));
     return Promise.resolve(new Response(makeMapPng(fakeMap([[1, 2, 3, 4]])) as BodyInit, { status: 200 }));
   });
-  const loader = new MapLoader(() => {}, 10, 1000, 15);
+  const counter = countingLoader(10, 1000, 15);
+  const { loader } = counter;
   loader.update(hass, "/map?v=1");
-  await wait(25);
+  await until(() => counter.done === 1);
   assert.equal(calls, 1);
   assert.ok(loader.error);
   loader.update(hass, "/map?v=1");
-  await wait(30);
+  await until(() => counter.done === 2);
   assert.equal(calls, 2);
   assert.equal(loader.error, undefined);
   assert.deepEqual(loader.map?.paths, [[1, 2, 3, 4]]);
@@ -121,12 +145,13 @@ test("same picture URL with a new frame key fetches a fresh frame", async () => 
     const pts = calls === 1 ? [[10, 20, 30, 40]] : [[10, 20, 30, 40, 50, 60]];
     return Promise.resolve(new Response(makeMapPng(fakeMap(pts)) as BodyInit, { status: 200 }));
   });
-  const loader = new MapLoader(() => {}, 5, 1000, 10);
+  const counter = countingLoader(5, 1000, 10);
+  const { loader } = counter;
   loader.update(hass, "/map?v=100", "/map?v=100#1");
-  await wait(20);
+  await until(() => counter.done === 1);
   assert.deepEqual(loader.map?.paths, [[10, 20, 30, 40]]);
   loader.update(hass, "/map?v=100", "/map?v=100#2");
-  await wait(25);
+  await until(() => counter.done === 2);
   assert.equal(calls, 2);
   assert.deepEqual(loader.map?.paths, [[10, 20, 30, 40, 50, 60]]);
   loader.dispose();
@@ -143,17 +168,18 @@ test("keepPath preserves the active path when a same-floor frame omits paths, an
     const body = makeMapPng(frames[calls++] ?? frames[frames.length - 1]);
     return Promise.resolve(new Response(body as BodyInit, { status: 200 }));
   });
-  const loader = new MapLoader(() => {}, 5, 1000, 10);
+  const counter = countingLoader(5, 1000, 10);
+  const { loader } = counter;
   loader.update(hass, "/map?v=1", "/map?v=1#1", true);
-  await wait(20);
+  await until(() => counter.done === 1);
   assert.deepEqual(loader.map?.paths, [[10, 20, 30, 40]]);
 
   loader.update(hass, "/map?v=2", "/map?v=2#2", true);
-  await wait(25);
+  await until(() => counter.done === 2);
   assert.deepEqual(loader.map?.paths, [[10, 20, 30, 40]]);
 
   loader.update(hass, "/map?v=3", "/map?v=3#3", false);
-  await wait(25);
+  await until(() => counter.done === 3);
   assert.deepEqual(loader.map?.paths, []);
   loader.dispose();
 });
