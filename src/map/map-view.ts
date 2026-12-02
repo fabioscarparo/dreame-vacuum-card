@@ -15,7 +15,7 @@
 // The parent owns the selection and passes it back as properties.
 
 import { LitElement, html, svg, css, nothing, type PropertyValues } from "lit";
-import { contentToMm, mmToContent, rectCorners, roomAt, zoneAt, zoneFromContent, zoneFromCorners, zoneToContent, type Furniture, type MapModel, type Obstacle, type Vec } from "./model";
+import { contentToMm, mmToContent, pathSvgD, rectCorners, roomAt, zoneAt, zoneFromContent, zoneFromCorners, zoneToContent, type Furniture, type MapModel, type Obstacle, type Vec } from "./model";
 import { clampView, fitView, panBy, resizeView, rotate, scaleOf, toScreen, toWorld, worldBox, zoomAt, type View } from "./viewport";
 import type { Mode, Point, Zone } from "../types";
 
@@ -790,8 +790,8 @@ export class DreameCardMap extends LitElement {
 
   /** Cleaning path as one white line of constant width on screen. */
   private _path(paths: number[][]) {
-    const d = paths.map((p) => `M${p.slice(0, 2).join(" ")}L${p.slice(2).join(" ")}`).join("");
-    return svg`<path class="path" vector-effect="non-scaling-stroke" d=${d}></path>`;
+    const d = pathSvgD(paths);
+    return d ? svg`<path class="path" vector-effect="non-scaling-stroke" d=${d}></path>` : nothing;
   }
 
   /** Carpets and furniture, under the path and the robot. */

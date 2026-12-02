@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { affineFromCalibration, buildVectorMap, contentToMm, decodeMapPng, mmToContent, roomAt, zoneAt, zoneFromContent, zoneFromCorners } from "../src/map/model";
+import { affineFromCalibration, buildVectorMap, contentToMm, decodeMapPng, mmToContent, pathSvgD, roomAt, zoneAt, zoneFromContent, zoneFromCorners } from "../src/map/model";
 import { fitView, rotate, toScreen, toWorld, zoomAt } from "../src/map/viewport";
 
 const vector = buildVectorMap({ pixelSize: 5, layers: [], entities: [], metaData: { rotation: 270 } });
@@ -80,6 +80,28 @@ test("screen <-> world are inverse and zoom keeps the anchor still", () => {
   const zoomed = zoomAt(view, 400, 2, p, 10, 5000);
   const after = toWorld(zoomed, 400, p);
   assert.ok(Math.abs(before[0] - after[0]) < 1e-9 && Math.abs(before[1] - after[1]) < 1e-9);
+});
+
+test("empty and single-point path entries are dropped so SVG path data stays valid", () => {
+  const map = buildVectorMap({
+    pixelSize: 5,
+    layers: [],
+    entities: [
+      { type: "path", points: [10, 20, 30, 40, 30, 40, 50, 60] },
+      { type: "path", points: [] },
+      { type: "path", points: [70, 80] },
+      { type: "path", points: [90, 100, 90, 100] },
+      { type: "path", points: [110, 120, 130, 140, 150] },
+    ],
+  });
+  assert.deepEqual(map.paths, [
+    [10, 20, 30, 40, 50, 60],
+    [110, 120, 130, 140],
+  ]);
+  assert.equal(pathSvgD(map.paths), "M10 20L30 40 50 60M110 120L130 140");
+  // Even if raw degenerate entries reach pathSvgD directly, it never emits "ML" or trailing "L"
+  assert.equal(pathSvgD([[], [1, 2], [10, 20, 30, 40]]), "M10 20L30 40");
+  assert.equal(pathSvgD([[], [1, 2]]), "");
 });
 
 // ------------------------------------------------------------ real export (local only)

@@ -166,7 +166,10 @@ export class DreameCard extends LitElement implements SheetHost {
     this._mode = config.default_mode && ALL_MODES.includes(config.default_mode) ? config.default_mode : (config.modes?.[0] ?? "all");
     if (config.color) this.style.setProperty("--card-accent", colorVar(config.color));
     else this.style.removeProperty("--card-accent");
-    if (this._hass) this.res = resolve(this._hass, this._config);
+    if (this._hass) {
+      this.res = resolve(this._hass, this._config);
+      this._syncMap();
+    }
     this.requestUpdate();
   }
 
@@ -177,10 +180,34 @@ export class DreameCard extends LitElement implements SheetHost {
     if (!this._config) return;
     if (!old || old.entities !== hass.entities || old.devices !== hass.devices) this.res = resolve(hass, this._config);
     this._dropSettledPending();
-    const mapData = this.st(this.eid("camera.map_data"));
-    this._loader.update(hass, hasValue(mapData) ? mapData.attributes.entity_picture : undefined);
-    if (this._usesImage()) this._loadImage();
+    this._syncMap();
     if (!old || this._changed(old, hass)) this.requestUpdate();
+  }
+
+  /** Feeds the latest map URL and frame key to the loader (or image fallback). */
+  private _syncMap() {
+    const hass = this._hass;
+    if (!hass || !this._config) return;
+    const mapData = this.st(this.eid("camera.map_data"));
+    const picture: string | undefined = hasValue(mapData) ? mapData.attributes.entity_picture : undefined;
+    const frame = this.mapCamera?.attributes.frame_id;
+    const key = picture ? `${picture}#${frame ?? mapData?.last_updated ?? ""}` : undefined;
+    const v = this.vacuum;
+    const area = Number(this.st(this.eid("sensor.cleaned_area"))?.state);
+    const keepPath = !!v && RUNNING.has(v.state) && Number.isFinite(area) && area > 0;
+    this._loader.update(hass, picture, key, keepPath);
+    if (this._usesImage()) this._loadImage();
+  }
+
+  private _onVisibility = () => {
+    if (document.visibilityState === "visible") this._syncMap();
+  };
+
+  /** Resumes map updates when the card is attached or the tab returns to the foreground. */
+  connectedCallback() {
+    super.connectedCallback();
+    document.addEventListener("visibilitychange", this._onVisibility);
+    this._syncMap();
   }
 
   /** The last hass object received. */
@@ -199,8 +226,10 @@ export class DreameCard extends LitElement implements SheetHost {
   /** Stops map downloads and pending number changes when the card leaves the page. */
   disconnectedCallback() {
     super.disconnectedCallback();
+    document.removeEventListener("visibilitychange", this._onVisibility);
     this._remoteHalt(true);
     this._loader.dispose();
+    this._imageLoading = undefined;
     for (const d of this._drafts.values()) window.clearTimeout(d.timer);
   }
 

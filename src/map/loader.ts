@@ -1,79 +1,135 @@
 // Map loader for camera.*_map_data.
 //
-// Downloads and decodes the map whenever the camera's picture URL changes
-// (the integration adds ?v=... on every new frame). One request at a time,
-// at most one every `minInterval` ms, and the last good map stays on errors.
+// Downloads and decodes the map whenever the camera's picture URL (or frame key)
+// changes. Serialised to one request at a time, throttled to `minInterval`, timed
+// out so a hung request never locks future updates, and keeps the last good map
+// on transient errors.
 
 import type { HomeAssistant } from "../types";
 import { decodeMapPng, type VectorMap } from "./model";
+
+/** True when two decoded maps represent the same floor (segments and rough bounds match). */
+function sameFloor(a: VectorMap, b: VectorMap): boolean {
+  if (a.segments.length !== b.segments.length) return false;
+  for (let i = 0; i < a.segments.length; i++) if (a.segments[i].id !== b.segments[i].id) return false;
+  return Math.abs(a.bounds.minX - b.bounds.minX) < 100 && Math.abs(a.bounds.maxY - b.bounds.maxY) < 100;
+}
 
 export class MapLoader {
   map?: VectorMap;
   error?: string;
   loading = false;
-  private url?: string;
-  private queued?: string;
+  private hass?: HomeAssistant;
+  private loadedKey?: string;
+  private queued?: { url: string; key: string };
+  private keepPath = false;
   private inflight = false;
-  private last = 0;
-  private timer?: number;
+  private abort?: AbortController;
+  private nextAllowed = 0;
+  private timer?: ReturnType<typeof setTimeout>;
 
-  constructor(private onChange: () => void, private minInterval = 2500) {}
+  constructor(
+    private onChange: () => void,
+    private minInterval = 2500,
+    private fetchTimeout = 15000,
+    private retryDelay = 5000,
+  ) {}
 
-  /** Call on every hass update with the camera's entity_picture; fetches only when it changed. */
-  update(hass: HomeAssistant, picture: string | undefined) {
+  /** Call on every hass update with the camera's entity_picture; fetches only when `key` changed. */
+  update(hass: HomeAssistant, picture: string | undefined, key: string | undefined = picture, keepPath = false) {
+    this.hass = hass;
+    this.keepPath = keepPath;
     if (!picture) {
+      this._cancelPending();
+      this.loadedKey = undefined;
       if (this.map || this.error || this.loading) {
         this.map = undefined;
         this.error = undefined;
         this.loading = false;
-        this.url = undefined;
         this.onChange();
       }
       return;
     }
-    if (picture === this.url || picture === this.queued) return;
-    this.queued = picture;
-    this.schedule(hass);
+    const versionKey = key || picture;
+    if (versionKey === this.loadedKey || versionKey === this.queued?.key) return;
+    this.queued = { url: picture, key: versionKey };
+    this.schedule();
   }
 
-  /** Cancels a pending download (card removed). */
+  /** Cancels any pending or in-flight download (card disconnected); keeps the last decoded map. */
   dispose() {
-    window.clearTimeout(this.timer);
+    this._cancelPending();
+    this.loading = false;
   }
 
-  /** Starts the next download after the minimum interval, unless one is running. */
-  private schedule(hass: HomeAssistant) {
+  private _cancelPending() {
+    if (this.timer !== undefined) {
+      clearTimeout(this.timer);
+      this.timer = undefined;
+    }
+    this.queued = undefined;
+    const ctrl = this.abort;
+    this.abort = undefined;
+    ctrl?.abort();
+    this.inflight = false;
+  }
+
+  /** Starts the next download once the throttle/backoff window passes, unless one is running. */
+  private schedule() {
     if (this.inflight) return;
-    window.clearTimeout(this.timer);
-    const wait = Math.max(0, this.last + this.minInterval - Date.now());
-    this.timer = window.setTimeout(() => this.fetch(hass), wait);
+    if (this.timer !== undefined) clearTimeout(this.timer);
+    const wait = Math.max(0, this.nextAllowed - Date.now());
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      void this.fetch();
+    }, wait);
   }
 
   /** Downloads and decodes the queued URL; keeps the previous map if it fails. */
-  private async fetch(hass: HomeAssistant) {
-    const url = this.queued;
-    if (!url) return;
+  private async fetch() {
+    const req = this.queued;
+    const hass = this.hass;
+    if (!req || !hass) return;
     this.queued = undefined;
     this.inflight = true;
-    this.last = Date.now();
+    this.nextAllowed = Date.now() + this.minInterval;
     if (!this.map) {
       this.loading = true;
       this.onChange();
     }
+    const controller = new AbortController();
+    this.abort = controller;
+    const timeout = setTimeout(() => controller.abort(), this.fetchTimeout);
     try {
+      const { url } = req;
       const signed = /[?&]token=/.test(url);
-      const res = !signed && hass.fetchWithAuth ? await hass.fetchWithAuth(url) : await fetch(hass.hassUrl ? hass.hassUrl(url) : url, { credentials: "same-origin" });
+      const res = !signed && hass.fetchWithAuth
+        ? await hass.fetchWithAuth(url, { signal: controller.signal, cache: "no-store" })
+        : await fetch(hass.hassUrl ? hass.hassUrl(url) : url, { credentials: "same-origin", cache: "no-store", signal: controller.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      this.map = await decodeMapPng(new Uint8Array(await res.arrayBuffer()));
+      const next = await decodeMapPng(new Uint8Array(await res.arrayBuffer()));
+      if (this.abort !== controller) return;
+      // dreame-vacuum's JSON map renderer omits `path` entities when a frame re-renders without
+      // changing path length; preserve the active run's path on the same floor instead of wiping it.
+      if (!next.paths.length && this.keepPath && this.map?.paths.length && sameFloor(this.map, next)) {
+        next.paths = this.map.paths;
+      }
+      this.map = next;
+      this.loadedKey = req.key;
       this.error = undefined;
     } catch (err: any) {
-      this.error = err?.message ?? String(err);
+      if (this.abort !== controller) return;
+      this.error = err?.name === "AbortError" ? "Request timed out" : (err?.message ?? String(err));
+      this.nextAllowed = Date.now() + this.retryDelay;
     } finally {
-      this.url = url;
-      this.loading = false;
-      this.inflight = false;
-      this.onChange();
-      if (this.queued) this.schedule(hass);
+      clearTimeout(timeout);
+      if (this.abort === controller) {
+        this.abort = undefined;
+        this.loading = false;
+        this.inflight = false;
+        this.onChange();
+        if (this.queued) this.schedule();
+      }
     }
   }
 }

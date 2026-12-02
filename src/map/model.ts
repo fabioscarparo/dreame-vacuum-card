@@ -316,7 +316,11 @@ export function buildVectorMap(json: any): VectorMap {
   const charger = pose(entities.find((e) => e.type === "charger_location"));
   if (robot) grow(robot.x, robot.y);
   if (charger) grow(charger.x, charger.y);
-  const ofType = (t: string) => entities.filter((e) => e.type === t && Array.isArray(e.points)).map((e) => e.points);
+  const ofType = (t: string, minLen = 0) =>
+    entities
+      .filter((e) => e.type === t && Array.isArray(e.points) && e.points.length >= minLen)
+      .map((e) => e.points);
+  const paths = ofType("path").map(cleanPolyline).filter((p) => p.length >= 4);
   if (!Number.isFinite(box.minX)) Object.assign(box, { minX: 0, minY: 0, maxX: 100, maxY: 100 });
   segments.sort((a, b) => a.id - b.id);
   return {
@@ -329,13 +333,43 @@ export function buildVectorMap(json: any): VectorMap {
     segments,
     robot,
     charger,
-    paths: ofType("path"),
-    noGo: ofType("no_go_area"),
-    noMop: ofType("no_mop_area"),
-    virtualWalls: ofType("virtual_wall"),
-    activeZones: ofType("active_zone"),
+    paths,
+    noGo: ofType("no_go_area", 6),
+    noMop: ofType("no_mop_area", 6),
+    virtualWalls: ofType("virtual_wall", 4),
+    activeZones: ofType("active_zone", 6),
     bounds: box,
   };
+}
+
+/** Keeps finite coordinate pairs and drops consecutive duplicates (dreame-vacuum repeats interior joints). */
+function cleanPolyline(pts: number[]): number[] {
+  const out: number[] = [];
+  for (let i = 0; i + 1 < pts.length; i += 2) {
+    const x = pts[i];
+    const y = pts[i + 1];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    if (out.length >= 2 && out[out.length - 2] === x && out[out.length - 1] === y) continue;
+    out.push(x, y);
+  }
+  return out;
+}
+
+/**
+ * SVG path `d` for cleaning polylines.
+ * Skips empty or single-point entries: dreame-vacuum emits `{ type: "path", points: [] }`
+ * whenever two non-LINE trace commands occur in a row, and an emitted `"ML"` causes the
+ * browser's SVG parser to abort and discard every subsequent path segment.
+ */
+export function pathSvgD(paths: number[][]): string {
+  let d = "";
+  for (const p of paths) {
+    const end = p.length & ~1;
+    if (end < 4) continue;
+    d += `M${p[0]} ${p[1]}L`;
+    for (let i = 2; i < end; i += 2) d += (i > 2 ? " " : "") + `${p[i]} ${p[i + 1]}`;
+  }
+  return d;
 }
 
 /** The row of runs nearest to grid row `y`. */
