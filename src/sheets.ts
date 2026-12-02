@@ -13,7 +13,7 @@ import { anyRow, onKey, row, rows, type Host } from "./controls";
 import { hasValue } from "./entities";
 import { roomColor, type RoomInfo } from "./map/map-view";
 import type { HassEntity } from "./types";
-import type { StringKey } from "./localize";
+import { inSentence, type StringKey } from "./localize";
 
 export type SheetName = "cleaning" | "rooms" | "station" | "maintenance" | "settings" | "history" | "remote";
 
@@ -365,13 +365,13 @@ export function maintenanceSheet(host: SheetHost) {
             ${c.resetId
               ? host.confirming === c.resetId
                 ? html`<div class="mt-confirm">
-                    <span>${host.t("consumable.confirm", { name: name.toLowerCase() })}</span>
+                    <span>${host.t("consumable.confirm", { name: inSentence(host.hass, name) })}</span>
                     <div class="confirm">
                       <button class="text-button" @click=${() => host.confirm(undefined)}>${host.t("common.cancel")}</button>
                       <button class="text-button strong" @click=${() => { host.confirm(undefined); host.press(c.resetId!); }}>${host.t("consumable.reset")}</button>
                     </div>
                   </div>`
-                : html`<button class="text-button mt-reset" aria-label=${`${host.t("consumable.reset")} ${name.toLowerCase()}`} @click=${() => host.confirm(c.resetId)}>
+                : html`<button class="text-button mt-reset" aria-label=${host.t("consumable.reset_name", { name: inSentence(host.hass, name) })} @click=${() => host.confirm(c.resetId)}>
                     <ha-icon icon="mdi:restore"></ha-icon><span class="mt-reset-label">${host.t("consumable.reset")}</span>
                   </button>`
               : nothing}
