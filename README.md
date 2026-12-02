@@ -1,8 +1,28 @@
-# Dreame Vacuum Card
+<p align="center">
+  <img src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/icon.svg" alt="" width="80">
+</p>
 
-A native-feeling Home Assistant dashboard card for Dreame robot vacuums powered by the [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) integration.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/header-dark.svg">
+    <img src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/header.svg" alt="Dreame Vacuum Card Home Assistant" width="560">
+  </picture>
+</p>
 
-Designed to look and behave like a built-in Home Assistant card, it discovers your robot's capabilities automatically from the device registry, so features your model supports appear naturally and anything it lacks stays out of the way. Developed and tested on a **Dreame Aqua10 Ultra Roller**.
+<p align="center">
+  <strong>Dashboard card for Dreame robot vacuums with interactive map,<br>
+  cleaning, station, and maintenance controls.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/fabioscarparo/dreame-vacuum-card/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fabioscarparo/dreame-vacuum-card?label=Release&color=009688"></a>
+  <a href="https://hacs.xyz/docs/faq/custom_repositories"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
+  <a href="https://www.home-assistant.io/"><img alt="Home Assistant 2025.1+" src="https://img.shields.io/badge/Home_Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=fff"></a>
+  <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=fff"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-333"></a>
+</p>
+
+A native-feeling [Home Assistant](https://www.home-assistant.io/) dashboard card for Dreame robot vacuums powered by the [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) integration. Designed to look and behave like a built-in card, it discovers your robot's capabilities automatically from the device registry, so features your model supports appear naturally and anything it lacks stays out of the way. Developed and tested on a **Dreame Aqua10 Ultra Roller**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/wall-dark.svg">
@@ -64,7 +84,7 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 
 1. Copy [`dist/dreame-vacuum-card.js`](https://github.com/fabioscarparo/dreame-vacuum-card/blob/main/dist/dreame-vacuum-card.js) to `/config/www/dreame-vacuum-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**:
-   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.0`
+   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.1`
    - **Resource type**: **JavaScript module**
 3. Increment `?v=` after each update to bust browser caches.
 
