@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+# Internal development material, not published: dev page, render and export tools,
+# real exports of the robot (floor plan, room names, history), editor settings
+dev/
+tools/
+fixtures/
+.claude/
+# Individual card renders generated alongside the wall; keep only the tile preview used in README
+images/cards/*
+!images/cards/tile-dark.svg
+!images/cards/tile-light.svg

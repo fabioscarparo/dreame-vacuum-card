@@ -1,0 +1,59 @@
+# Validation of the repository, in two independent jobs:
+#   hacs  HACS's own checks: hacs.json, the README, the description, the topics and
+#         the issues, as the HACS default store requires. It must pass with no check
+#         turned off before a release is submitted to hacs/default.
+#   card  type check, unit tests and build of the card, and a check that the
+#         committed dist/dreame-vacuum-card.js matches the sources.
+#
+# Runs on every push and pull request, every night (only the HACS checks: HACS
+# changes them over time), and by hand from the Actions tab (workflow_dispatch),
+# for example after changing a setting HACS checks on GitHub, such as the topics.
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+# No permissions by default; each job asks for what it reads.
+permissions: {}
+
+jobs:
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      # Reads the repository through the GitHub API, so no checkout is needed.
+      - uses: hacs/action@main
+        with:
+          category: plugin
+          # No result comment on pull requests: it would need write permission.
+          comment: "false"
+
+  card:
+    name: Card build
+    # Nothing in the sources changes overnight: the nightly run is for the HACS checks
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # npm ci installs exactly the versions in package-lock.json, so esbuild produces
+      # the same output as on the maintainer's machine.
+      - run: npm ci
+      # Type check, unit tests and build (see the scripts in package.json)
+      - run: npm run check
+      # HACS installs the committed dist/dreame-vacuum-card.js, not the sources.
+      # The build above must give the same file; a difference means the sources
+      # changed without `npm run build`, or the built file was edited by hand.
+      - name: Compare the build with the committed card
+        run: git diff --exit-code -- dist/dreame-vacuum-card.js

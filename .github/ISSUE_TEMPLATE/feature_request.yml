@@ -1,0 +1,53 @@
+name: Feature request
+description: Something the card could show or do
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: What the card should show or do, and where.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it helps
+      description: What you do today without it, and how often.
+    validations:
+      required: true
+
+  - type: input
+    id: robot_model
+    attributes:
+      label: Robot model
+      description: The robot that would use it, as in *Settings > Devices & services > Dreame Vacuum > your robot*.
+      placeholder: Dreame Aqua10 Ultra Roller (dreame.vacuum.r95475)
+    validations:
+      required: true
+
+  - type: input
+    id: integration_version
+    attributes:
+      label: dreame-vacuum integration version
+      placeholder: v2.0.0b17
+    validations:
+      required: false
+
+  - type: textarea
+    id: entities
+    attributes:
+      label: Entities involved
+      description: Entities or services of the integration the feature would use, if you know them (for example `select.<name>_mop_pressure`).
+    validations:
+      required: false
+
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots or sketches
+      description: The Dreame app's screen for it, or a sketch, help a lot.
+    validations:
+      required: false

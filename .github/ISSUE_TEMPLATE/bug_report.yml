@@ -1,0 +1,185 @@
+name: Bug report
+description: Something in the card doesn't work or looks wrong
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. To find its cause we need the details of your robot and setup, so every field below matters.
+
+        **The fastest way:** open the card's **Settings** sheet, scroll to **About** and press **Download** next to *Debug info for a bug report*, then attach the file in the *Debug info* field below.
+
+        Problems that also show outside the card (wrong states, missing entities, commands that fail from *Developer tools > Actions*) come from the integration: please report them to [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum/issues).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+      description: What you did, what the card showed or did, and since when.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the dashboard
+        2. Switch the card to Rooms
+        3. Tap the Kitchen on the map
+        4. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+
+  - type: input
+    id: robot_model
+    attributes:
+      label: Robot model
+      description: Name and model id, as in *Settings > Devices & services > Dreame Vacuum > your robot*.
+      placeholder: Dreame Aqua10 Ultra Roller (dreame.vacuum.r95475)
+    validations:
+      required: true
+
+  - type: input
+    id: robot_firmware
+    attributes:
+      label: Robot firmware
+      description: On the robot's device page, under *Device info*.
+      placeholder: 4.3.9_3955
+    validations:
+      required: true
+
+  - type: input
+    id: integration_version
+    attributes:
+      label: dreame-vacuum integration version
+      description: In *HACS > Dreame Vacuum*, or on the integration's page. Say if it is a beta.
+      placeholder: v2.0.0b17
+    validations:
+      required: true
+
+  - type: dropdown
+    id: account_type
+    attributes:
+      label: How the integration connects to the robot
+      options:
+        - Dreame account (cloud)
+        - Mi Home account (cloud)
+        - Local (token)
+        - I don't know
+    validations:
+      required: true
+
+  - type: input
+    id: card_version
+    attributes:
+      label: Card version
+      description: In the card's *Settings* sheet under *About*, in HACS, or in the browser console line `DREAME-VACUUM-CARD x.y.z`.
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      description: In *Settings > About*.
+      placeholder: 2026.11.3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: Where you see the problem
+      multiple: true
+      options:
+        - Chrome
+        - Safari
+        - Firefox
+        - Edge
+        - Home Assistant app on iPhone or iPad
+        - Home Assistant app on Android
+        - Other (say which in the description)
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device and screen
+      placeholder: iPhone 15 with iOS 18, or a 1920x1080 Windows laptop
+    validations:
+      required: false
+
+  - type: dropdown
+    id: map_data
+    attributes:
+      label: Is the "Current map data" camera enabled?
+      description: "`camera.<name>_map_data`: the integration creates it disabled, and the interactive map needs it."
+      options:
+        - "Yes"
+        - "No"
+        - I don't know
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Card configuration
+      description: Edit the card, open the code editor and paste the YAML.
+      render: yaml
+      placeholder: |
+        type: custom:dreame-vacuum-card
+        device_id: 0123456789abcdef0123456789abcdef
+    validations:
+      required: true
+
+  - type: textarea
+    id: debug_info
+    attributes:
+      label: Debug info
+      description: |
+        Card's *Settings* sheet > *About* > *Debug info for a bug report* > **Download**, then drag the file here (or press **Copy** and paste it).
+        It lists the robot's entities, states and settings, without tokens, IP and MAC addresses, emails or serial numbers; it does include room names and their positions on the map.
+        If the card doesn't load at all, write that here and paste the browser console errors below.
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or a video
+      description: Drag images or a short recording here. Crop anything you don't want to share.
+    validations:
+      required: false
+
+  - type: textarea
+    id: console
+    attributes:
+      label: Browser console errors
+      description: Open the developer tools (F12, or Cmd+Option+J on a Mac), reload the dashboard and copy the lines in red.
+      render: text
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before sending
+      options:
+        - label: I searched the existing issues and found none about this problem.
+          required: true
+        - label: I use the latest version of the card, or I wrote above which one I use.
+          required: true
+        - label: I checked that the files and screenshots hold nothing I don't want to share.
+          required: true

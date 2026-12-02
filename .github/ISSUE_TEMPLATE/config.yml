@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problem with the dreame-vacuum integration
+    url: https://github.com/Tasshack/dreame-vacuum/issues
+    about: Wrong states, missing entities or commands that fail outside the card come from the integration.
