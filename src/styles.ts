@@ -279,7 +279,7 @@ export const cardStyles = css`
     opacity: 0.12;
     pointer-events: none;
   }
-  dreame-vacuum-card-map {
+  dreame-card-map {
     width: 100%;
     max-height: 70vh;
   }

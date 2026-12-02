@@ -1,4 +1,4 @@
-// <dreame-vacuum-card-editor>: the card's visual editor.
+// <dreame-card-editor>: the card's visual editor.
 //
 // Built on Home Assistant's own <ha-form>, so it looks and behaves like the
 // editors of the core cards. The robot is picked with a device selector

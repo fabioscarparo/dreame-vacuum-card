@@ -1,4 +1,4 @@
-// <dreame-vacuum-card-map>: the interactive map element.
+// <dreame-card-map>: the interactive map element.
 //
 // Draws the map (vector or image) in an SVG whose viewBox is the current view,
 // with HTML overlays for room labels, the picked point and the zone buttons
@@ -477,10 +477,10 @@ export class DreameCardMap extends LitElement {
     .room.current {
       opacity: 0.6;
     }
-    /* Cleaning path: white, like the Dreame app; themes can change it with --dreame-vacuum-card-path-color */
+    /* Cleaning path: white, like the Dreame app; themes can change it with --dreame-card-path-color */
     .path {
       fill: none;
-      stroke: var(--dreame-vacuum-card-path-color, #fff);
+      stroke: var(--dreame-card-path-color, var(--dreame-vacuum-card-path-color, #fff));
       stroke-opacity: 0.9;
       stroke-width: 1.5;
       stroke-linejoin: round;

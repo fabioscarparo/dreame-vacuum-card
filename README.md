@@ -84,18 +84,18 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 
 1. Copy [`dist/dreame-vacuum-card.js`](https://github.com/fabioscarparo/dreame-vacuum-card/blob/main/dist/dreame-vacuum-card.js) to `/config/www/dreame-vacuum-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**:
-   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.1`
+   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.2`
    - **Resource type**: **JavaScript module**
 3. Increment `?v=` after each update to bust browser caches.
 
 ## Configuration
 
-Add **Dreame Vacuum Card** from the visual card picker and select your robot, with no entity IDs to type. The card resolves every entity belonging to the selected device automatically.
+Add **Dreame Card** from the visual card picker and select your robot, with no entity IDs to type. The card resolves every entity belonging to the selected device automatically.
 
 ### Minimal YAML
 
 ```yaml
-type: custom:dreame-vacuum-card
+type: custom:dreame-card
 device_id: 0123456789abcdef0123456789abcdef  # Selected automatically in the visual editor
 # entity: vacuum.my_robot                   # Alternative to device_id
 ```
@@ -103,7 +103,7 @@ device_id: 0123456789abcdef0123456789abcdef  # Selected automatically in the vis
 ### Full YAML Example
 
 ```yaml
-type: custom:dreame-vacuum-card
+type: custom:dreame-card
 device_id: 0123456789abcdef0123456789abcdef
 name: Robot
 icon: mdi:robot-vacuum
@@ -149,18 +149,18 @@ For compact dashboards, the bundle also registers three native-style feature row
   <img alt="Home Assistant Tile card with Dreame rooms, Dreame setting, and Dreame station features" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/tile-light.svg" width="440">
 </picture>
 
-- **`custom:dreame-vacuum-rooms-feature`** (*Dreame rooms*): horizontally scrollable room chips. Tap rooms in the desired sequence, then press play.
-- **`custom:dreame-vacuum-setting-feature`** (*Dreame setting*): a single select row (with visual picker) supporting `cleaning_mode`, `suction_level`, `cleangenius`, `cleaning_route`, `mop_pad_humidity`, `mop_pressure`, `water_temperature`, `washing_mode`, `drying_time`, `auto_empty_mode`, `self_clean_frequency`, and `carpet_cleaning`.
-- **`custom:dreame-vacuum-station-feature`** (*Dreame station*): quick buttons for base-station actions (defaults to the first four available on your robot; customizable via `actions`).
+- **`custom:dreame-card-rooms-feature`** (*Dreame Card rooms*): horizontally scrollable room chips. Tap rooms in the desired sequence, then press play.
+- **`custom:dreame-card-setting-feature`** (*Dreame Card setting*): a single select row (with visual picker) supporting `cleaning_mode`, `suction_level`, `cleangenius`, `cleaning_route`, `mop_pad_humidity`, `mop_pressure`, `water_temperature`, `washing_mode`, `drying_time`, `auto_empty_mode`, `self_clean_frequency`, and `carpet_cleaning`.
+- **`custom:dreame-card-station-feature`** (*Dreame Card station*): quick buttons for base-station actions (defaults to the first four available on your robot; customizable via `actions`).
 
 ```yaml
 type: tile
 entity: vacuum.my_robot
 features:
-  - type: custom:dreame-vacuum-rooms-feature
-  - type: custom:dreame-vacuum-setting-feature
+  - type: custom:dreame-card-rooms-feature
+  - type: custom:dreame-card-setting-feature
     setting: suction_level          # Defaults to cleaning_mode
-  - type: custom:dreame-vacuum-station-feature
+  - type: custom:dreame-card-station-feature
     # actions: [self_clean, manual_drying, start_auto_empty]
 ```
 
@@ -211,13 +211,13 @@ npm run check    # Typecheck (tsc), unit tests (node --test), and production bui
 | File | Responsibility |
 | :--- | :--- |
 | `src/index.ts` | Deferred custom element registration, card picker entry, and tile feature registration. |
-| `src/card.ts` | Main `<dreame-vacuum-card>` component: header, alerts, status chips, map container, modes, quick settings, actions, menu, dialogs, and optimistic state. |
+| `src/card.ts` | Main `<dreame-card>` component: header, alerts, status chips, map container, modes, quick settings, actions, menu, dialogs, and optimistic state. |
 | `src/sheets.ts` | Sheet layouts (`Cleaning`, `Rooms`, `Station`, `Maintenance`, `Settings`, `History`, `Remote`) and grouped `translation_key` definitions. |
 | `src/controls.ts` | Reusable native-styled entity rows (`select`, `switch`, `number`, `button`, `time`, `sensor`). |
 | `src/entities.ts` | Device-scoped entity discovery via `domain.translation_key` and room entity resolution. |
 | `src/map/model.ts` | PNG `zTXt` (`ValetudoMap`) decoding, affine image calibration, and coordinate projection. |
 | `src/map/viewport.ts` | Pan, zoom, rotation, and viewport clamping math. |
-| `src/map/map-view.ts` | `<dreame-vacuum-card-map>` interactive SVG renderer, HTML overlays, and pointer/keyboard gestures. |
+| `src/map/map-view.ts` | `<dreame-card-map>` interactive SVG renderer, HTML overlays, and pointer/keyboard gestures. |
 | `src/map/loader.ts` | Serialized, throttled map fetcher with last-good-frame retention. |
 | `src/popover.ts` | Popover API option menus and obstacle detail panels. |
 | `src/scroll.ts` | Horizontal chip strips with edge fades, drag-scroll, and wheel-to-horizontal support. |

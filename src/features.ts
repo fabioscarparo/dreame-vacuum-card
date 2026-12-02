@@ -1,10 +1,10 @@
 // Tile card features for Dreame robots: rows that go under Home Assistant's own
 // tile card of the vacuum (Edit card > Features > Add feature > Dreame ...).
 //
-//   dreame-vacuum-rooms-feature    room chips: tap them in the order to clean, then play
-//   dreame-vacuum-setting-feature  one cleaning setting (mode, suction, route...) as a
-//                           select row with Home Assistant's menu look
-//   dreame-vacuum-station-feature  the station's actions (wash, dry, empty...)
+//   dreame-card-rooms-feature    room chips: tap them in the order to clean, then play
+//   dreame-card-setting-feature  one cleaning setting (mode, suction, route...) as a
+//                                select row with Home Assistant's menu look
+//   dreame-card-station-feature  the station's actions (wash, dry, empty...)
 //
 // Like the card, each one finds the robot's entities from the tile's vacuum
 // entity through the entity registry, by translation_key. They follow the
@@ -21,10 +21,10 @@ import { menuStyles } from "./styles";
 import { onStripPointerDown, onStripPointerMove, onStripPointerUp, onStripScroll, updateFade, wheelToHorizontal } from "./scroll";
 import type { HassEntity, HomeAssistant } from "./types";
 
-export const FEATURE_ROOMS = "dreame-vacuum-rooms-feature";
-export const FEATURE_SETTING = "dreame-vacuum-setting-feature";
-export const FEATURE_STATION = "dreame-vacuum-station-feature";
-export const FEATURE_SETTING_EDITOR = "dreame-vacuum-setting-feature-editor";
+export const FEATURE_ROOMS = "dreame-card-rooms-feature";
+export const FEATURE_SETTING = "dreame-card-setting-feature";
+export const FEATURE_STATION = "dreame-card-station-feature";
+export const FEATURE_SETTING_EDITOR = "dreame-card-setting-feature-editor";
 
 /** Settings the setting feature can show: select keys without the domain. */
 export const SETTING_KEYS = [
@@ -125,7 +125,7 @@ abstract class DreameFeature extends LitElement {
     const h = this.hass!;
     const key = [h.entities, h.devices, this.entityId];
     if (!this._res || key.some((k, i) => k !== this._resKey[i])) {
-      this._res = resolve(h, { type: "custom:dreame-vacuum-card", entity: this.entityId });
+      this._res = resolve(h, { type: "custom:dreame-card", entity: this.entityId });
       this._resKey = key;
     }
     return this._res;

@@ -1,4 +1,4 @@
-// <dreame-vacuum-card>: the Lovelace card for a Dreame robot (Tasshack dreame-vacuum).
+// <dreame-card>: the Lovelace card for a Dreame robot (Tasshack dreame-vacuum).
 //
 // Layout, top to bottom (each part can be hidden with `hide`):
 //   header   tile-style: icon tinted by state, name, status line, battery
@@ -47,8 +47,8 @@ import { ALL_MODES, type CardConfig, type HassEntity, type HomeAssistant, type M
 
 declare const __VERSION__: string;
 export const VERSION = typeof __VERSION__ !== "undefined" ? __VERSION__ : "dev";
-export const CARD_TYPE = "dreame-vacuum-card";
-export const EDITOR_TYPE = "dreame-vacuum-card-editor";
+export const CARD_TYPE = "dreame-card";
+export const EDITOR_TYPE = "dreame-card-editor";
 /** Where users report problems, with the bug report form preselected. */
 export const ISSUE_URL = "https://github.com/fabioscarparo/dreame-vacuum-card/issues/new?template=bug_report.yml";
 
@@ -836,7 +836,7 @@ export class DreameCard extends LitElement implements SheetHost {
       const strip = mode === "rooms" ? this._roomChips("map-rooms") : mode === "all" ? this._orderStrip() : nothing;
       const extras = this._mapExtras();
       return html`<div class="map-wrap">
-          <dreame-vacuum-card-map
+          <dreame-card-map
             style=${size}
             .model=${model}
             .mode=${mode}
@@ -863,7 +863,7 @@ export class DreameCard extends LitElement implements SheetHost {
             @room-tap=${(e: CustomEvent) => this._toggleRoom(e.detail.id)}
             @zones-change=${(e: CustomEvent) => { this._zones = e.detail.zones; this.requestUpdate(); }}
             @point-change=${(e: CustomEvent) => { this._point = e.detail.point; this.requestUpdate(); }}
-          ></dreame-vacuum-card-map>
+          ></dreame-card-map>
           ${this._targetTools("map-tools")}
           ${strip !== nothing ? strip : hint ? html`<div class="map-hint">${hint}</div>` : nothing}
         </div>

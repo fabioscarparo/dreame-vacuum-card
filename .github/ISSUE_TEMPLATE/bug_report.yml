@@ -82,8 +82,8 @@ body:
     id: card_version
     attributes:
       label: Card version
-      description: In the card's *Settings* sheet under *About*, in HACS, or in the browser console line `DREAME-VACUUM-CARD x.y.z`.
-      placeholder: 0.1.0
+      description: In the card's *Settings* sheet under *About*, in HACS, or in the browser console line `DREAME-CARD x.y.z`.
+      placeholder: 0.1.2
     validations:
       required: true
 
@@ -139,7 +139,7 @@ body:
       description: Edit the card, open the code editor and paste the YAML.
       render: yaml
       placeholder: |
-        type: custom:dreame-vacuum-card
+        type: custom:dreame-card
         device_id: 0123456789abcdef0123456789abcdef
     validations:
       required: true
