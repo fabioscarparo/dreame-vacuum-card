@@ -6,7 +6,21 @@ dev/
 tools/
 fixtures/
 .claude/
-# Individual card renders generated alongside the wall; keep only the tile preview used in README
+# Individual card renders generated alongside the wall; keep only the variants shown in README
 images/cards/*
 !images/cards/tile-dark.svg
 !images/cards/tile-light.svg
+!images/cards/sheet_rooms-dark.svg
+!images/cards/sheet_rooms-light.svg
+!images/cards/sheet_settings-dark.svg
+!images/cards/sheet_settings-light.svg
+!images/cards/sheet_history-dark.svg
+!images/cards/sheet_history-light.svg
+!images/cards/spot-dark.svg
+!images/cards/spot-light.svg
+!images/cards/menu-dark.svg
+!images/cards/menu-light.svg
+!images/cards/remote-dark.svg
+!images/cards/remote-light.svg
+!images/cards/offline-dark.svg
+!images/cards/offline-light.svg

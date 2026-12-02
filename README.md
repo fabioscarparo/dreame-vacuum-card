@@ -56,6 +56,71 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 | **Settings** | Obstacles & AI, charging, Do Not Disturb, voice & lights, map management, system controls, and read-only schedules. Any ungrouped entities exposed by your model automatically surface under **Other** (controls) and **Diagnostics** (sensors). |
 | **History** | Lifetime totals, recent cleaning runs with expandable map snapshots, and a gallery of captured obstacle photos. |
 
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/sheet_rooms-dark.svg">
+        <img alt="Rooms sheet with per-room order, floor material, and customized cleaning settings" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/sheet_rooms-light.svg">
+      </picture>
+      <br><sub><strong>Rooms</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/sheet_settings-dark.svg">
+        <img alt="Settings sheet with AI obstacles, charging, DND, voice, map, system, and debug export" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/sheet_settings-light.svg">
+      </picture>
+      <br><sub><strong>Settings</strong></sub>
+    </td>
+    <td align="center" width="33%">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/sheet_history-dark.svg">
+        <img alt="History sheet with totals, recent runs, expandable maps, and obstacle photos" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/sheet_history-light.svg">
+      </picture>
+      <br><sub><strong>History</strong></sub>
+    </td>
+  </tr>
+</table>
+
+<details>
+  <summary><strong>More views: Spot &amp; Go-to, Quick settings menu, Remote control, and Offline state</strong></summary>
+  <br>
+  <table>
+    <tr>
+      <td align="center" valign="top" width="50%">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/spot-dark.svg">
+          <img alt="Spot and Go-to pin placement on the interactive map" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/spot-light.svg" width="360">
+        </picture>
+        <br><sub><strong>Spot &amp; Go-to</strong></sub>
+      </td>
+      <td align="center" valign="top" width="50%">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/menu-dark.svg">
+          <img alt="Popover API quick settings option menu open on the card" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/menu-light.svg" width="360">
+        </picture>
+        <br><sub><strong>Quick settings menu</strong></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="50%">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/remote-dark.svg">
+          <img alt="Hold-to-drive D-pad remote control sheet" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/remote-light.svg" width="360">
+        </picture>
+        <br><sub><strong>Remote control</strong></sub>
+      </td>
+      <td align="center" valign="top" width="50%">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/offline-dark.svg">
+          <img alt="Robot offline alert state" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/offline-light.svg" width="360">
+        </picture>
+        <br><sub><strong>Offline state</strong></sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
 ### Built for Home Assistant
 - **Native design language**: inherits Home Assistant light, dark, and custom themes, uses `<ha-form>` for the visual editor, and adapts cleanly from narrow mobile columns to wide desktop dashboards.
 - **Instant feedback**: state changes apply optimistically and reconcile automatically, rolling back after 5 s if the robot does not confirm.
