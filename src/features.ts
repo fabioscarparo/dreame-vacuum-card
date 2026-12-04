@@ -25,6 +25,7 @@ export const FEATURE_ROOMS = "dreame-card-rooms-feature";
 export const FEATURE_SETTING = "dreame-card-setting-feature";
 export const FEATURE_STATION = "dreame-card-station-feature";
 export const FEATURE_SETTING_EDITOR = "dreame-card-setting-feature-editor";
+export const FEATURE_STATION_EDITOR = "dreame-card-station-feature-editor";
 
 /** Settings the setting feature can show: select keys without the domain. */
 export const SETTING_KEYS = [
@@ -420,6 +421,10 @@ export class DreameStationFeature extends DreameFeature {
     return { type: `custom:${FEATURE_STATION}` };
   }
 
+  static getConfigElement() {
+    return document.createElement(FEATURE_STATION_EDITOR);
+  }
+
   /** Buttons to show: the configured ones, else the first four the robot has. */
   private get buttons(): HassEntity[] {
     const wanted = this._config?.actions?.length ? this._config.actions.map((a) => `button.${a}`) : STATION_ACTIONS;
@@ -506,12 +511,112 @@ export class DreameSettingFeatureEditor extends HTMLElement {
       });
       this.appendChild(this._form);
     }
-    const humanize = (k: string) => k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " ");
     this._form.hass = this._hass;
     this._form.data = { setting: "cleaning_mode", ...this._config };
     this._form.schema = [{ name: "setting", required: true, selector: { select: { mode: "dropdown", options: SETTING_KEYS.map((k) => ({ value: k, label: humanize(k) })) } } }];
     this._form.computeLabel = () => t(this._hass, "editor.setting");
   }
+}
+
+type Option = { value: string; label: string };
+
+/** Editor of the station feature: which of the robot's station buttons to show. */
+export class DreameStationFeatureEditor extends HTMLElement {
+  private _config?: FeatureConfig;
+  private _hass?: HomeAssistant;
+  private _context?: { entity_id?: string };
+  private _stateObj?: HassEntity;
+  private _form?: HTMLElement & Record<string, any>;
+  private _options?: Option[];
+  private _optionsKey: unknown[] = [];
+
+  setConfig(config: FeatureConfig) {
+    this._config = config;
+    this.render();
+  }
+
+  set hass(hass: HomeAssistant) {
+    this._hass = hass;
+    this.render();
+  }
+
+  /** The tile's entity in current Home Assistant... */
+  set context(context: { entity_id?: string } | undefined) {
+    this._context = context;
+    this.render();
+  }
+
+  /** ...and in older releases. */
+  set stateObj(stateObj: HassEntity | undefined) {
+    this._stateObj = stateObj;
+    this.render();
+  }
+
+  connectedCallback() {
+    customElements.whenDefined("ha-form").then(() => this.render());
+  }
+
+  private get entityId(): string | undefined {
+    return this._context?.entity_id ?? this._stateObj?.entity_id;
+  }
+
+  /**
+   * The station buttons the robot has, in the station's order and with their names;
+   * every station button by its key when the robot is unknown. Rebuilt only when the
+   * registry, the tile's entity or the language changes.
+   */
+  private get stationOptions(): Option[] {
+    const h = this._hass!;
+    const key = [h.entities, h.devices, h.language, this.entityId];
+    if (!this._options || key.some((k, i) => k !== this._optionsKey[i])) {
+      const res = resolve(h, { type: "custom:dreame-card", entity: this.entityId });
+      const found: Option[] = [];
+      for (const k of STATION_ACTIONS) {
+        const st = h.states[res.global.get(k) ?? ""];
+        if (st) found.push({ value: k.slice("button.".length), label: entityLabel(st, res.deviceName) });
+      }
+      this._options = found.length ? found : STATION_ACTIONS.map((k) => ({ value: k.slice("button.".length), label: humanize(k.slice("button.".length)) }));
+      this._optionsKey = key;
+    }
+    return this._options;
+  }
+
+  /** A checkbox per station button; nothing checked keeps the default of the first four. */
+  private render() {
+    if (!this._hass || !this._config || !customElements.get("ha-form")) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form") as HTMLElement & Record<string, any>;
+      this._form.addEventListener("value-changed", (ev: Event) => this.changed((ev as CustomEvent).detail.value?.actions));
+      this.appendChild(this._form);
+    }
+    const actions = this._config.actions ?? [];
+    // Buttons set in YAML that the robot lacks stay listed, so they can be unchecked
+    const options = [...this.stationOptions];
+    for (const a of actions) if (!options.some((o) => o.value === a)) options.push({ value: a, label: humanize(a) });
+    this._form.hass = this._hass;
+    this._form.data = { actions };
+    this._form.schema = [{ name: "actions", selector: { select: { multiple: true, mode: "list", options } } }];
+    this._form.computeLabel = () => t(this._hass, "editor.station_actions");
+    this._form.computeHelper = () => t(this._hass, "editor.station_actions_helper");
+  }
+
+  /** Saves the checked buttons in the order of the list, or drops `actions` when none is checked. */
+  private changed(value: unknown) {
+    const config: FeatureConfig = { ...this._config! };
+    const picked = Array.isArray(value) ? value.map(String) : [];
+    if (picked.length) {
+      const order = [...this.stationOptions.map((o) => o.value), ...(this._config?.actions ?? [])];
+      config.actions = picked.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+    } else {
+      delete config.actions;
+    }
+    this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
+  }
+}
+
+/** "self_clean" as "Self clean", for keys without an entity to name them. */
+function humanize(key: string): string {
+  return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
 }
 
 /** True for the vacuum entities this card supports; works with both feature API signatures. */

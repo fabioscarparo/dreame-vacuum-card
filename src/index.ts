@@ -1,5 +1,5 @@
 // Entry point: registers the card, its map element, its editor and the tile card
-// features (rooms, setting, station) with their editor.
+// features (rooms, setting, station) with their editors.
 //
 // Home Assistant swaps window.customElements for a polyfilled registry while it
 // starts; elements defined before that are unknown to the dashboard. So the
@@ -14,10 +14,12 @@ import {
   DreameSettingFeature,
   DreameSettingFeatureEditor,
   DreameStationFeature,
+  DreameStationFeatureEditor,
   FEATURE_ROOMS,
   FEATURE_SETTING,
   FEATURE_SETTING_EDITOR,
   FEATURE_STATION,
+  FEATURE_STATION_EDITOR,
   supportsFeature,
 } from "./features";
 
@@ -33,6 +35,7 @@ function define() {
     [FEATURE_SETTING, DreameSettingFeature],
     [FEATURE_SETTING_EDITOR, DreameSettingFeatureEditor],
     [FEATURE_STATION, DreameStationFeature],
+    [FEATURE_STATION_EDITOR, DreameStationFeatureEditor],
     [CARD_TYPE, DreameCard],
   ];
   for (const [name, element] of elements) if (!registry.get(name)) registry.define(name, element);
@@ -65,7 +68,7 @@ w.customCardFeatures = w.customCardFeatures || [];
 for (const feature of [
   { type: FEATURE_ROOMS, name: "Dreame Card rooms", configurable: false },
   { type: FEATURE_SETTING, name: "Dreame Card setting", configurable: true },
-  { type: FEATURE_STATION, name: "Dreame Card station", configurable: false },
+  { type: FEATURE_STATION, name: "Dreame Card station", configurable: true },
 ]) {
   if (!w.customCardFeatures.some((f: { type: string }) => f.type === feature.type)) w.customCardFeatures.push({ ...feature, supported: supportsFeature });
 }
