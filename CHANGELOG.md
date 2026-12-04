@@ -1,0 +1,67 @@
+# Changelog
+
+Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
+
+## [0.1.4] - 2026-12-04
+
+### Features
+- **Choose the station buttons on the tile**: the *Dreame Card station* tile feature now has a visual editor. It lists the station buttons your robot has, such as base station cleaning and self-repair, and shows the ones you check. With none checked it shows the first four, as before.
+
+### Documentation
+- List the valid `actions` keys of the station feature in the README.
+- Add this changelog.
+
+## [0.1.3] - 2026-12-02
+
+### Features
+- **German, French and Spanish**: the card's own strings (modes, actions, sheets, maintenance, editor) are now translated, using the same terms as the `dreame-vacuum` integration's translations. Regional variants such as `de-CH` or `fr-CA` use their base language; other languages still fall back to English. Corrections from native speakers are welcome.
+
+### Fixes
+- **Part names in German**: the reset confirmation keeps nouns capitalized, and the reset button's screen-reader label is a complete translated phrase instead of a word order built in code.
+
+### Maintenance
+- Map loader tests wait for finished downloads instead of a fixed time, so they no longer fail on busy CI runners.
+
+### Documentation
+- Add previews of the remaining sheets and card states to the README, and list the new languages.
+
+## [0.1.2] - 2026-12-02
+
+### Fixes
+- **Avoid collision with Tasshack/dreame-vacuum v2.0+ embedded card**: rename custom elements from `dreame-vacuum-card` to `dreame-card` (Card Picker name: **Dreame Card**), along with `dreame-card-editor`, `dreame-card-map`, and the tile features (`custom:dreame-card-rooms-feature`, `custom:dreame-card-setting-feature`, `custom:dreame-card-station-feature`).
+
+### Migration
+- Update existing YAML cards from `type: custom:dreame-vacuum-card` to `type: custom:dreame-card` (and tile features from `custom:dreame-vacuum-*-feature` to `custom:dreame-card-*-feature`).
+- The repository name and bundle filename (`dreame-vacuum-card.js`) are unchanged, so HACS updates in place.
+
+## [0.1.1] - 2026-12-02
+
+### Fixes
+- **Cleaning path freezing mid-run**: filter empty and single-point `path` segments emitted by `dreame-vacuum` (e.g. across room, carpet, or mop-wash transitions) so invalid SVG `ML` commands no longer abort rendering of subsequent path segments, and deduplicate repeated consecutive vertices.
+- **Map loader stalls**: add a 15 s request timeout (`AbortController`), `cache: "no-store"`, error retry backoff without locking on failed URLs, and proper resume when reconnecting the card or returning to the tab.
+- **Live path reliability**: track `camera.*_map` `frame_id` alongside `entity_picture` for same-second updates, and keep the active cleaning path on same-floor frames where `dreame-vacuum` omits `path` entities while path length is unchanged.
+
+### Documentation
+- Add card icon, light/dark header wordmark, and status badges to the README.
+
+## [0.1.0] - 2026-12-02
+
+First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard card for Dreame robot vacuums using the [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) integration.
+
+### Highlights
+- **Interactive vector map**: client-side SVG rendering from `camera.<name>_map_data` with rooms, labels, walls, no-go/no-mop zones, virtual walls, live path, furniture, carpets, clickable obstacle photos, pan/zoom up to 8×, and live cleaning order strip. Automatic fallback to `camera.<name>_map` with calibration points.
+- **Cleaning modes & quick settings**: whole home, ordered room selection, up to 5 movable/resizable zones, spot, and go-to (1 to 3 passes), plus context-aware quick settings and hold-to-drive remote control.
+- **Control sheets**: Cleaning (with shortcuts), Rooms (with per-room overrides), Station, Maintenance (consumables with resets), Settings (with automatic Other/Diagnostics fallback and redacted debug export), and History.
+- **Tile card features**: `dreame-vacuum-rooms-feature`, `dreame-vacuum-setting-feature`, and `dreame-vacuum-station-feature` for compact dashboards.
+- **Native Home Assistant experience**: automatic entity discovery by `domain.translation_key`, `<ha-form>` visual editor, light/dark and custom themes, English and Italian UI, keyboard and screen-reader support.
+
+### Requirements
+- Home Assistant 2025.1 or newer
+- `Tasshack/dreame-vacuum` integration
+- Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
+
+[0.1.4]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.4
+[0.1.3]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.3
+[0.1.2]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.2
+[0.1.1]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.1
+[0.1.0]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.0
