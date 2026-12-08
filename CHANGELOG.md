@@ -2,6 +2,18 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [0.1.5] - 2026-12-08
+
+### Features
+- **Floor switcher**: on robots with multi-floor maps, a chip over the map shows the current floor and lists the others, so the floor no longer has to be changed from the Settings sheet. It is locked during a run.
+- **Floor on the tile**: the *Dreame Card setting* tile feature can show `selected_map`, to change floor from a Tile card.
+
+### Fixes
+- **Selections across floors**: picked rooms, zones and points are cleared when the robot changes floor, from the card or by itself. Room numbers repeat on every floor, so a pick made on one floor could clean rooms of another.
+
+### Documentation
+- Describe the floor switcher and the new tile setting in the README.
+
 ## [0.1.4] - 2026-12-04
 
 ### Features
@@ -60,6 +72,7 @@ First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard
 - `Tasshack/dreame-vacuum` integration
 - Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
 
+[0.1.5]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.5
 [0.1.4]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.4
 [0.1.3]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.3
 [0.1.2]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.2
