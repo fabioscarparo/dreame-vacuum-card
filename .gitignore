@@ -24,3 +24,5 @@ images/cards/*
 !images/cards/remote-light.svg
 !images/cards/offline-dark.svg
 !images/cards/offline-light.svg
+!images/cards/floor-dark.svg
+!images/cards/floor-light.svg

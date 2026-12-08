@@ -84,7 +84,7 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 </table>
 
 <details>
-  <summary><strong>More views: Spot &amp; Go-to, Quick settings menu, Remote control, and Offline state</strong></summary>
+  <summary><strong>More views: Spot &amp; Go-to, Quick settings menu, Remote control, Offline state, and Floor switcher</strong></summary>
   <br>
   <table>
     <tr>
@@ -117,6 +117,15 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
           <img alt="Robot offline alert state" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/offline-light.svg" width="360">
         </picture>
         <br><sub><strong>Offline state</strong></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" colspan="2">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/floor-dark.svg">
+          <img alt="Floor switcher menu open on the map of a robot with two floors" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/floor-light.svg" width="360">
+        </picture>
+        <br><sub><strong>Floor switcher</strong></sub>
       </td>
     </tr>
   </table>
