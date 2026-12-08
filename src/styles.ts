@@ -345,6 +345,35 @@ export const cardStyles = css`
   .map-rooms::-webkit-scrollbar {
     display: none;
   }
+  /* Floor: icon, name (cut when long) and chevron; the native select covers it without popovers */
+  .chip.floor {
+    /* Of the card, not of the tools row: that one is as wide as its chips */
+    max-width: min(200px, 45cqw);
+    padding-right: 6px;
+    cursor: pointer;
+  }
+  span.chip.floor {
+    padding-right: 12px;
+    cursor: default;
+  }
+  .chip.floor .chip-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip.floor ha-icon {
+    flex: none;
+  }
+  .chip.floor select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
   .map-tools .chip,
   .map-rooms .chip {
     flex: none;

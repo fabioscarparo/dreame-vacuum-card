@@ -36,6 +36,7 @@ A native-feeling [Home Assistant](https://www.home-assistant.io/) dashboard card
 - **Smooth pan & zoom** up to 8× via pinch, `Ctrl` + wheel, double-click, or on-map buttons.
 - **Live cleaning order** pinned along the bottom of the map in whole-home mode, highlighting the active room and checking off completed ones as the run progresses.
 - **Recognised furniture, carpets, and obstacles** overlaid on the map. Tap any obstacle marker to inspect its photo, detected class, room, and confidence score.
+- **Floor switcher** on the map for robots with multi-floor maps: a chip shows the current floor and lists the others. It is locked during a run, and a change of floor, from the card or by the robot itself, clears picked rooms, zones, and points, since room numbers repeat on every floor.
 - **Scrollable chip strips** for rooms and the cleaning order: swipe with a finger, drag with the mouse, or use the mouse wheel; a fade marks the side with more chips.
 
 ### Cleaning Control & Quick Settings
@@ -215,7 +216,7 @@ For compact dashboards, the bundle also registers three native-style feature row
 </picture>
 
 - **`custom:dreame-card-rooms-feature`** (*Dreame Card rooms*): horizontally scrollable room chips. Tap rooms in the desired sequence, then press play.
-- **`custom:dreame-card-setting-feature`** (*Dreame Card setting*): a single select row (with visual picker) supporting `cleaning_mode`, `suction_level`, `cleangenius`, `cleaning_route`, `mop_pad_humidity`, `mop_pressure`, `water_temperature`, `washing_mode`, `drying_time`, `auto_empty_mode`, `self_clean_frequency`, and `carpet_cleaning`.
+- **`custom:dreame-card-setting-feature`** (*Dreame Card setting*): a single select row (with visual picker) supporting `cleaning_mode`, `suction_level`, `cleangenius`, `cleaning_route`, `mop_pad_humidity`, `mop_pressure`, `water_temperature`, `washing_mode`, `drying_time`, `auto_empty_mode`, `self_clean_frequency`, `carpet_cleaning`, and `selected_map` (the floor, on multi-floor robots; locked during a run).
 - **`custom:dreame-card-station-feature`** (*Dreame Card station*): quick buttons for base-station actions. By default it shows the first four your robot has; pick the ones you want in the visual editor, which lists only your robot's station buttons, or via `actions` in YAML (in the order to show them): `self_clean`, `manual_drying`, `start_auto_empty`, `manual_dust_bag_drying`, `base_station_cleaning`, `empty_water_tank`, `water_tank_draining`, `base_station_self_repair`.
 
 ```yaml

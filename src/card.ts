@@ -19,13 +19,13 @@
 import { LitElement, html, nothing, type TemplateResult } from "lit";
 import { cardStyles, menuStyles } from "./styles";
 import { t as translate, type StringKey } from "./localize";
-import { DOMAIN, entityLabel, firstDevice, hasValue, isUsable, listRooms, resolve, type Resolved } from "./entities";
+import { DOMAIN, entityLabel, firstDevice, floorOf, hasValue, isUsable, listRooms, resolve, RUNNING, type Resolved } from "./entities";
 import { MapLoader } from "./map/loader";
 import { buildImageMap, readCarpets, readFurniture, readObstacles, type Furniture, type ImageMap, type MapModel, type Obstacle } from "./map/model";
 import { worldBox } from "./map/viewport";
 import { MAX_ZONES, roomColor, type RoomInfo } from "./map/map-view";
 import { numberInput, onKey, selectPill } from "./controls";
-import { Popover } from "./popover";
+import { HAS_POPOVER, Popover } from "./popover";
 import { buildDebugInfo, downloadJson } from "./debug";
 import { onStripPointerDown, onStripPointerMove, onStripPointerUp, onStripScroll, updateFade, wheelToHorizontal } from "./scroll";
 import {
@@ -68,7 +68,6 @@ const MODE_ICONS: Record<Mode, string> = {
   goto: "mdi:map-marker-outline",
 };
 
-const RUNNING = new Set(["cleaning", "returning", "paused"]);
 const NO_ERROR = new Set(["no_error", "none", "0", ""]);
 const IDLE = new Set(["idle", "completed", "complete", "off", "standby", "no_task", "not_performed", "drying_complete"]);
 const TANK_OK = new Set(["installed", "enabled", "normal", "ok", "sufficient", "available", "idle"]);
@@ -133,6 +132,8 @@ export class DreameCard extends LitElement implements SheetHost {
   private _selected: number[] = [];
   private _zones: Zone[] = [];
   private _point?: Point;
+  /** The floor the selection was made on (see floorOf). */
+  private _floor?: string;
   private _repeats = 1;
   private _sheet?: SheetName;
   private _pending = new Map<string, { value: string; until: number }>();
@@ -179,9 +180,21 @@ export class DreameCard extends LitElement implements SheetHost {
     this._hass = hass;
     if (!this._config) return;
     if (!old || old.entities !== hass.entities || old.devices !== hass.devices) this.res = resolve(hass, this._config);
+    this._followFloor();
     this._dropSettledPending();
     this._syncMap();
     if (!old || this._changed(old, hass)) this.requestUpdate();
+  }
+
+  /**
+   * Rooms, zones and the point belong to one floor, and room ids repeat on every
+   * floor: forget them when the robot's map changes, from the card or by itself.
+   */
+  private _followFloor() {
+    const floor = floorOf(this.vacuum);
+    if (floor === undefined) return;
+    if (this._floor !== undefined && floor !== this._floor) this._clearSelection();
+    this._floor = floor;
   }
 
   /** Feeds the latest map URL and frame key to the loader (or image fallback). */
@@ -1003,14 +1016,45 @@ export class DreameCard extends LitElement implements SheetHost {
     </div>`;
   }
 
-  /** Passes (rooms, zone, spot) and clear selection; `cls` picks the on-map corner or the plain row. */
+  /**
+   * The robot's floor when it has two or more maps: a chip that lists them. During a
+   * run only the name, since the robot keeps its map until the run ends.
+   */
+  private _floorChip() {
+    const id = this.eid("select.selected_map");
+    const st = this.st(id);
+    const options: string[] = st?.attributes.options ?? [];
+    if (!id || !isUsable(st) || options.length < 2) return nothing;
+    const name = this.label(id);
+    const current = this.value(id) ?? st.state;
+    const label = `${name}: ${this.fmt(st, current)}`;
+    const content = html`<ha-icon icon="mdi:layers-outline"></ha-icon><span class="chip-value">${this.fmt(st, current)}</span>`;
+    const v = this.vacuum;
+    if (v && RUNNING.has(v.state)) return html`<span class="chip floor" title=${label}>${content}</span>`;
+    if (!HAS_POPOVER) {
+      return html`<label class="chip floor" title=${label}>${content}<ha-icon class="chevron" icon="mdi:menu-down"></ha-icon>
+        <select aria-label=${name} .value=${current} @change=${(e: Event) => this.setOption(id, (e.target as HTMLSelectElement).value)}>
+          ${options.map((o) => html`<option value=${o} ?selected=${o === current}>${this.fmt(st, o)}</option>`)}
+        </select>
+      </label>`;
+    }
+    const open = this.menuFor === id;
+    return html`<button class="chip floor" aria-haspopup="listbox" aria-expanded=${open ? "true" : "false"} aria-label=${label} title=${label}
+      @click=${(e: MouseEvent) => this.openMenu(id, e.currentTarget as HTMLElement, e.detail === 0)}>
+      ${content}<ha-icon class="chevron" icon=${open ? "mdi:menu-up" : "mdi:menu-down"}></ha-icon>
+    </button>`;
+  }
+
+  /** Floor, passes (rooms, zone, spot) and clear selection; `cls` picks the on-map corner or the plain row. */
   private _targetTools(cls: string) {
     const mode = this.mode;
     const targeted = mode === "rooms" || mode === "zone" || mode === "spot";
     const hasSelection = this._selected.length || this._zones.length || this._point;
-    if (!targeted && !hasSelection) return nothing;
+    const floor = this._floorChip();
+    if (!targeted && !hasSelection && floor === nothing) return nothing;
     const passes = `${this.t("action.passes")} ×${this._repeats}`;
     return html`<div class=${cls}>
+      ${floor}
       ${targeted
         ? html`<button class="chip" aria-label=${passes} title=${passes} @click=${() => { this._repeats = (this._repeats % 3) + 1; this.requestUpdate(); }}>
             <ha-icon icon="mdi:repeat"></ha-icon><span>×${this._repeats}</span>

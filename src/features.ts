@@ -13,7 +13,7 @@
 // entity of the robot changes.
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
-import { DOMAIN, entityLabel, hasValue, isUsable, listRooms, resolve, type Resolved, type RoomInfo } from "./entities";
+import { DOMAIN, entityLabel, floorOf, hasValue, isUsable, listRooms, resolve, RUNNING, type Resolved, type RoomInfo } from "./entities";
 import { t } from "./localize";
 import { HAS_POPOVER, Popover } from "./popover";
 import { STATION_ACTIONS } from "./sheets";
@@ -31,6 +31,7 @@ export const FEATURE_STATION_EDITOR = "dreame-card-station-feature-editor";
 export const SETTING_KEYS = [
   "cleaning_mode", "suction_level", "cleangenius", "cleaning_route", "mop_pad_humidity", "mop_pressure",
   "water_temperature", "washing_mode", "drying_time", "auto_empty_mode", "self_clean_frequency", "carpet_cleaning",
+  "selected_map",
 ];
 
 interface FeatureConfig {
@@ -172,6 +173,8 @@ abstract class DreameFeature extends LitElement {
 export class DreameRoomsFeature extends DreameFeature {
   static properties = { ...DreameFeature.properties, _selected: { state: true } };
   declare _selected: number[];
+  /** The floor the rooms were picked on (see floorOf). */
+  private _floor?: string;
 
   constructor() {
     super();
@@ -180,6 +183,14 @@ export class DreameRoomsFeature extends DreameFeature {
 
   static getStubConfig() {
     return { type: `custom:${FEATURE_ROOMS}` };
+  }
+
+  /** Room ids repeat on every floor: forget the pick when the robot's map changes. */
+  protected willUpdate() {
+    const floor = this.hass && this.entityId ? floorOf(this.st(this.res.vacuum)) : undefined;
+    if (floor === undefined) return;
+    if (this._floor !== undefined && floor !== this._floor) this._selected = [];
+    this._floor = floor;
   }
 
   /** Keeps the fade of the chip strip in step with its content. */
@@ -329,18 +340,20 @@ export class DreameSettingFeature extends DreameFeature {
     if (!isUsable(st)) return nothing;
     const name = entityLabel(st, this.res.deviceName);
     const options: string[] = st.attributes.options ?? [];
+    // The robot keeps its map (floor) until the run ends
+    const locked = this._config?.setting === "selected_map" && RUNNING.has(this.st(this.res.vacuum)?.state ?? "");
     const pick = (o: string) => {
       if (o !== st.state) this.call("select", "select_option", { entity_id: st.entity_id, option: o });
       this._menu.close();
     };
     const head = html`<ha-state-icon .hass=${this.hass} .stateObj=${st}></ha-state-icon><span class="name">${name}</span><span class="value">${this.fmt(st)}</span><ha-icon class="chevron" icon="mdi:menu-down"></ha-icon>`;
     if (!HAS_POPOVER) {
-      return html`<label class="select tinted">${head}<select aria-label=${name} .value=${st.state} @change=${(e: Event) => pick((e.target as HTMLSelectElement).value)}>
+      return html`<label class="select tinted">${head}<select aria-label=${name} ?disabled=${locked} .value=${st.state} @change=${(e: Event) => pick((e.target as HTMLSelectElement).value)}>
         ${options.map((o) => html`<option value=${o} ?selected=${o === st.state}>${this.fmt(st, o)}</option>`)}
       </select></label>`;
     }
     return html`
-      <button class="select tinted" aria-haspopup="listbox" aria-expanded=${this._menu.key ? "true" : "false"} aria-label=${`${name}: ${this.fmt(st)}`}
+      <button class="select tinted" ?disabled=${locked} aria-haspopup="listbox" aria-expanded=${this._menu.key ? "true" : "false"} aria-label=${`${name}: ${this.fmt(st)}`}
         @click=${(e: MouseEvent) => this._menu.open(st.entity_id, e.currentTarget as HTMLElement, e.detail === 0)}>${head}</button>
       ${this._menu.render(
         options.map((o) => html`<button class="menu-option" role="option" aria-selected=${o === st.state ? "true" : "false"} @click=${() => pick(o)}>

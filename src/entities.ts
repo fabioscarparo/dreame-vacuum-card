@@ -27,6 +27,15 @@ export interface Resolved {
 
 const NO_VALUE = new Set(["unavailable", "unknown", ""]);
 
+/** Vacuum states of a run under way: the robot keeps its map (floor) until it ends. */
+export const RUNNING = new Set(["cleaning", "returning", "paused"]);
+
+/** The robot's current map (its floor), from the vacuum's attributes; undefined while unknown. */
+export function floorOf(vacuum?: HassEntity): string | undefined {
+  const id = vacuum?.attributes.selected_map_id ?? vacuum?.attributes.selected_map;
+  return id === undefined || id === null || id === "" ? undefined : String(id);
+}
+
 /** True when the entity exists and reports a real state. */
 export function hasValue(st?: HassEntity): st is HassEntity {
   return !!st && !NO_VALUE.has(st.state);
