@@ -2,6 +2,15 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [0.1.6] - 2026-12-09
+
+### Fixes
+- **Maintenance notice names**: parts due for care showed the integration's internal keys, such as `sensor` or `water_outlet_filter`, and on the card each one appeared twice. They now use the same names as the maintenance tiles, each part once with its remaining life.
+- **Maintenance sheet spacing**: the notice at the top of the sheet no longer touches the tabs, and it lists only the parts that have no tile.
+
+### Documentation
+- Add a preview of the floor switcher to the README.
+
 ## [0.1.5] - 2026-12-08
 
 ### Features
@@ -72,6 +81,7 @@ First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard
 - `Tasshack/dreame-vacuum` integration
 - Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
 
+[0.1.6]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.6
 [0.1.5]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.5
 [0.1.4]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.4
 [0.1.3]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.3
