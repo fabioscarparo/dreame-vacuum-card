@@ -288,6 +288,7 @@ npm run check    # Typecheck (tsc), unit tests (node --test), and production bui
 | `src/index.ts` | Deferred custom element registration, card picker entry, and tile feature registration. |
 | `src/card.ts` | Main `<dreame-card>` component: header, alerts, status chips, map container, modes, quick settings, actions, menu, dialogs, and optimistic state. |
 | `src/sheets.ts` | Sheet layouts (`Cleaning`, `Rooms`, `Station`, `Maintenance`, `Settings`, `History`, `Remote`) and grouped `translation_key` definitions. |
+| `src/consumables.ts` | Consumables shown as tiles, and the names of the parts in the integration's maintenance notice. |
 | `src/controls.ts` | Reusable native-styled entity rows (`select`, `switch`, `number`, `button`, `time`, `sensor`). |
 | `src/entities.ts` | Device-scoped entity discovery via `domain.translation_key` and room entity resolution. |
 | `src/map/model.ts` | PNG `zTXt` (`ValetudoMap`) decoding, affine image calibration, and coordinate projection. |

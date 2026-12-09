@@ -855,7 +855,8 @@ export const cardStyles = css`
   }
 
   /* ---------------------------------------------------------- sheet content */
-  .group {
+  .group,
+  .dialog-content > .alert {
     margin-top: var(--ha-space-4, 16px);
   }
   .group-title {

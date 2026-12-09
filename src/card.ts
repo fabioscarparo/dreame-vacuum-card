@@ -28,8 +28,8 @@ import { numberInput, onKey, selectPill } from "./controls";
 import { HAS_POPOVER, Popover } from "./popover";
 import { buildDebugInfo, downloadJson } from "./debug";
 import { onStripPointerDown, onStripPointerMove, onStripPointerUp, onStripScroll, updateFade, wheelToHorizontal } from "./scroll";
+import { CONSUMABLES, consumablePart, maintenancePart, partText, uniqueParts } from "./consumables";
 import {
-  CONSUMABLES,
   QUICK,
   SHEETS,
   cleaningSheet,
@@ -757,13 +757,17 @@ export class DreameCard extends LitElement implements SheetHost {
     }
     const maint = this.st(this.eid("binary_sensor.maintenance"));
     const items: string[] = maint?.state === "on" ? maint.attributes.items ?? [] : [];
-    const low = CONSUMABLES.map((c) => ({ c, st: this.st(this.eid(`sensor.${c.key}_left`)) })).filter(({ st }) => hasValue(st) && Number(st.state) <= 5);
-    if (items.length || low.length) {
+    // The card's consumables at 5 % or less, then the integration's notice: mostly the same parts
+    const parts = uniqueParts([
+      ...CONSUMABLES.map((c) => consumablePart(this, c)).filter(({ left }) => hasValue(left) && Number(left.state) <= 5),
+      ...items.map((item) => maintenancePart(this, item)),
+    ]);
+    if (parts.length) {
       list.push({
         type: "info",
         icon: "mdi:wrench-clock",
         title: this.t("sheet.maintenance"),
-        text: [...items, ...low.map(({ c, st }) => `${this.t(`consumable.${c.key}` as StringKey)} ${this.fmt(st!)}`)].join(" · "),
+        text: parts.map((p) => partText(this, p)).join(" · "),
         action: { label: this.t("common.more_info"), run: () => this._openSheet("maintenance") },
       });
     }

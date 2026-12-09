@@ -10,6 +10,7 @@
 
 import { html, nothing, type TemplateResult } from "lit";
 import { anyRow, onKey, row, rows, type Host } from "./controls";
+import { CONSUMABLES, maintenancePart, partText, uniqueParts } from "./consumables";
 import { hasValue } from "./entities";
 import { roomColor, type RoomInfo } from "./map/map-view";
 import type { HassEntity } from "./types";
@@ -127,18 +128,6 @@ const SETTINGS_GROUPS: Group[] = [
   ["group.voice", ["number.volume", "switch.voice_assistant", "select.voice_assistant_language", "switch.streaming_voice_prompt", "switch.ring_light_always_on"]],
   ["group.map", ["select.selected_map", "select.map_rotation", "switch.multi_floor_map", "button.start_fast_mapping", "button.start_mapping", "button.backup_saved_map", "button.reload_shortcuts"]],
   ["group.system", ["switch.child_lock", "switch.human_follow", "switch.lds_state", "button.clear_warning"]],
-];
-
-/** Consumables: remaining-life sensors ("<key>_left", "<key>_time_left") and their reset button. */
-export const CONSUMABLES: Array<{ key: string; reset: string }> = [
-  { key: "main_brush", reset: "button.reset_main_brush" },
-  { key: "side_brush", reset: "button.reset_side_brush" },
-  { key: "filter", reset: "button.reset_filter" },
-  { key: "mop_pad", reset: "button.reset_mop_pad" },
-  { key: "sensor_dirty", reset: "button.reset_sensor" },
-  { key: "wheel_dirty", reset: "button.reset_wheel" },
-  { key: "water_outlet_filter_dirty", reset: "button.reset_water_outlet_filter" },
-  { key: "onboard_dirty_water_tank", reset: "button.reset_onboard_dirty_water_tank" },
 ];
 
 const TOTALS = ["sensor.total_cleaned_area", "sensor.total_cleaning_time", "sensor.cleaning_count", "sensor.first_cleaning_date", "sensor.cleaning_history", "sensor.cruising_history"];
@@ -312,8 +301,8 @@ function timeLeft(host: Host, st?: HassEntity): string {
 
 /**
  * Maintenance: a summary of the part that needs care first, then every consumable as a
- * tile (ring, icon, percentage, hours left, reset), the most worn first. The
- * integration's own maintenance notices stay on top.
+ * tile (ring, icon, percentage, hours left, reset), the most worn first. On top, the
+ * parts of the integration's maintenance notice that have no tile.
  */
 export function maintenanceSheet(host: SheetHost) {
   const items = CONSUMABLES.map((c) => {
@@ -322,14 +311,17 @@ export function maintenanceSheet(host: SheetHost) {
   })
     .filter((c) => hasValue(c.left) && Number.isFinite(c.pct))
     .sort((a, b) => a.pct - b.pct);
-  const notices: string[] = host.st(host.eid("binary_sensor.maintenance"))?.attributes.items ?? [];
+  const tiles = new Set(items.map((c) => c.left!.entity_id));
+  const notices = uniqueParts(
+    ((host.st(host.eid("binary_sensor.maintenance"))?.attributes.items ?? []) as string[]).map((item) => maintenancePart(host, item)),
+  ).filter((p) => !p.left || !tiles.has(p.left.entity_id));
   const nameOf = (key: string) => host.t(`consumable.${key}` as StringKey);
   const timeOf = (c: (typeof items)[number]) => timeLeft(host, c.time);
   const due = items.filter((c) => c.pct <= 25);
   const first = items[0];
   return html`
     ${notices.length
-      ? html`<div class="alert info"><ha-icon icon="mdi:wrench-clock"></ha-icon><div class="alert-text">${notices.map((n) => html`<div>${n}</div>`)}</div></div>`
+      ? html`<div class="alert info"><ha-icon icon="mdi:wrench-clock"></ha-icon><div class="alert-text">${notices.map((p) => html`<div>${partText(host, p)}</div>`)}</div></div>`
       : nothing}
     ${first
       ? html`<div class="mt-summary ${toneOf(first.pct)}">

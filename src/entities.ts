@@ -41,6 +41,11 @@ export function hasValue(st?: HassEntity): st is HassEntity {
   return !!st && !NO_VALUE.has(st.state);
 }
 
+/** "self_clean" as "Self clean", for keys without an entity to name them. */
+export function humanize(key: string): string {
+  return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
+}
+
 /** A select whose options are only "unavailable" is a setting the current mode doesn't use. */
 export function isUsable(st?: HassEntity): st is HassEntity {
   if (!hasValue(st)) return false;

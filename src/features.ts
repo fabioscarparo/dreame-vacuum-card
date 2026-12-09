@@ -13,7 +13,7 @@
 // entity of the robot changes.
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
-import { DOMAIN, entityLabel, floorOf, hasValue, isUsable, listRooms, resolve, RUNNING, type Resolved, type RoomInfo } from "./entities";
+import { DOMAIN, entityLabel, floorOf, hasValue, humanize, isUsable, listRooms, resolve, RUNNING, type Resolved, type RoomInfo } from "./entities";
 import { t } from "./localize";
 import { HAS_POPOVER, Popover } from "./popover";
 import { STATION_ACTIONS } from "./sheets";
@@ -625,11 +625,6 @@ export class DreameStationFeatureEditor extends HTMLElement {
     }
     this.dispatchEvent(new CustomEvent("config-changed", { detail: { config }, bubbles: true, composed: true }));
   }
-}
-
-/** "self_clean" as "Self clean", for keys without an entity to name them. */
-function humanize(key: string): string {
-  return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
 }
 
 /** True for the vacuum entities this card supports; works with both feature API signatures. */
