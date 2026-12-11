@@ -2,7 +2,7 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
-## [Unreleased]
+## [0.1.7] - 2026-12-11
 
 ### Fixes
 - **Integration version in the debug info**: the version of the dreame-vacuum integration could be read from the update entity of this card, or of another repository with "dreame vacuum" in its name. It now comes only from the integration's own update entity.
@@ -89,7 +89,7 @@ First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard
 - `Tasshack/dreame-vacuum` integration
 - Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
 
-[Unreleased]: https://github.com/fabioscarparo/dreame-vacuum-card/compare/v0.1.6...HEAD
+[0.1.7]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.7
 [0.1.6]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.6
 [0.1.5]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.5
 [0.1.4]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.4
