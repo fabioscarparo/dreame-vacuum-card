@@ -2,6 +2,11 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [Unreleased]
+
+### Documentation
+- Dreame Vacuum Card is in the default HACS catalog, which is the Marketplace since Home Assistant 2026.11. The installation steps no longer ask to add a custom repository, and the bug report form points to the Marketplace.
+
 ## [0.1.6] - 2026-12-09
 
 ### Fixes
@@ -81,6 +86,7 @@ First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard
 - `Tasshack/dreame-vacuum` integration
 - Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
 
+[Unreleased]: https://github.com/fabioscarparo/dreame-vacuum-card/compare/v0.1.6...HEAD
 [0.1.6]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.6
 [0.1.5]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.5
 [0.1.4]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.4

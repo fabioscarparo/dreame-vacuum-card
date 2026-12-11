@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="https://github.com/fabioscarparo/dreame-vacuum-card/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/fabioscarparo/dreame-vacuum-card?label=Release&color=009688"></a>
-  <a href="https://hacs.xyz/docs/faq/custom_repositories"><img alt="HACS Custom" src="https://img.shields.io/badge/HACS-Custom-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
+  <a href="https://www.home-assistant.io/integrations/marketplace/"><img alt="HACS Default" src="https://img.shields.io/badge/HACS-Default-41BDF5?logo=homeassistantcommunitystore&logoColor=fff"></a>
   <a href="https://www.home-assistant.io/"><img alt="Home Assistant 2025.1+" src="https://img.shields.io/badge/Home_Assistant-2025.1%2B-18BCF2?logo=homeassistant&logoColor=fff"></a>
   <a href="https://www.typescriptlang.org/"><img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=fff"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-333"></a>
@@ -147,13 +147,16 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 
 ## Installation
 
-### HACS (Recommended)
+### Marketplace or HACS (Recommended)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fabioscarparo&repository=dreame-vacuum-card&category=plugin)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=fabioscarparo&repository=dreame-vacuum-card&category=plugin)
 
-1. Press the button above, or open **HACS → ⋮ (top right) → Custom repositories**.
-2. Add `https://github.com/fabioscarparo/dreame-vacuum-card` with category **Dashboard**.
-3. Search for and download **Dreame Vacuum Card**, then reload your browser. HACS adds the dashboard resource by itself.
+Dreame Vacuum Card is in the default catalog, so there is no repository to add.
+
+1. Press the button above, or search for **Dreame Vacuum Card** in **Settings → Marketplace**. Before Home Assistant 2026.11, search for it in **HACS**.
+2. Select **Install** (**Download** in HACS), then reload your browser. The dashboard resource is added by itself.
+
+If you added this repository as a custom repository before, you can keep it: the Marketplace now treats it as a catalog repository.
 
 ### Manual
 

@@ -61,7 +61,7 @@ body:
     id: integration_version
     attributes:
       label: dreame-vacuum integration version
-      description: In *HACS > Dreame Vacuum*, or on the integration's page. Say if it is a beta.
+      description: In *Settings > Marketplace > Dreame Vacuum* (HACS before 2026.11), or on the integration's page. Say if it is a beta.
       placeholder: v2.0.0b17
     validations:
       required: true
@@ -82,7 +82,7 @@ body:
     id: card_version
     attributes:
       label: Card version
-      description: In the card's *Settings* sheet under *About*, in HACS, or in the browser console line `DREAME-CARD x.y.z`.
+      description: In the card's *Settings* sheet under *About*, in the Marketplace (HACS before 2026.11), or in the browser console line `DREAME-CARD x.y.z`.
       placeholder: 0.1.2
     validations:
       required: true
