@@ -4,6 +4,9 @@ Every release of Dreame Card, newest first. Each one is also published as a [Git
 
 ## [Unreleased]
 
+### Fixes
+- **Integration version in the debug info**: the version of the dreame-vacuum integration could be read from the update entity of this card, or of another repository with "dreame vacuum" in its name. It now comes only from the integration's own update entity.
+
 ### Documentation
 - Dreame Vacuum Card is in the default HACS catalog, which is the Marketplace since Home Assistant 2026.11. The installation steps no longer ask to add a custom repository, and the bug report form points to the Marketplace.
 

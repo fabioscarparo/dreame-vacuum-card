@@ -10,7 +10,7 @@
 // SSIDs or passwords. Room names and room positions stay: they are needed to
 // debug the map, and the issue form asks users to review the file.
 
-import { DOMAIN, listRooms, type Resolved } from "./entities";
+import { DOMAIN, integrationVersion, listRooms, type Resolved } from "./entities";
 import { redact } from "./redact";
 import { HAS_POPOVER } from "./popover";
 import type { MapModel } from "./map/model";
@@ -25,14 +25,6 @@ export interface MapDebug {
   error?: string;
   model?: MapModel;
   usesImage: boolean;
-}
-
-/** Version of the dreame-vacuum integration, when an update entity (HACS) reports it. */
-function integrationVersion(hass: HomeAssistant): string | undefined {
-  const update = Object.values(hass.states).find(
-    (s) => s.entity_id.startsWith("update.") && /dreame.?vacuum/i.test(`${s.entity_id} ${s.attributes.title ?? ""} ${s.attributes.friendly_name ?? ""}`),
-  );
-  return update?.attributes.installed_version;
 }
 
 /** Everything a bug report needs, already redacted. */

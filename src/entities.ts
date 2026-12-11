@@ -121,6 +121,23 @@ export function firstDevice(hass: HomeAssistant): string | undefined {
 }
 
 /**
+ * Installed version of the dreame-vacuum integration, from the update entity
+ * the Marketplace (or HACS) creates for it. Matched by the integration's icon
+ * or by its repository, named dreame-vacuum, so that other repositories with
+ * "dreame vacuum" in their name, such as this card, are not taken for it.
+ */
+export function integrationVersion(hass: HomeAssistant): string | undefined {
+  const repo = /github\.com\/[^/]+\/dreame-vacuum(?:[/?#]|$)/i;
+  const update = Object.values(hass.states).find(
+    (s) =>
+      s.entity_id.startsWith("update.") &&
+      (String(s.attributes.entity_picture ?? "").includes(`/${DOMAIN}/icon`) || repo.test(String(s.attributes.release_url ?? ""))),
+  );
+  const version = update?.attributes.installed_version;
+  return typeof version === "string" ? version : undefined;
+}
+
+/**
  * The entity's own name: its friendly name without the device name in front
  * (and without the room name at the end, for per-room entities).
  */
