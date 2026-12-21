@@ -102,8 +102,10 @@ export const cardStyles = css`
     opacity: 0.2;
     transition: opacity 180ms ease-in-out;
   }
-  .tile-main:hover .tile-icon::before {
-    opacity: 0.35;
+  @media (hover: hover) and (pointer: fine) {
+    .tile-main:hover .tile-icon::before {
+      opacity: 0.35;
+    }
   }
   .tile-icon > * {
     position: relative;
@@ -261,8 +263,10 @@ export const cardStyles = css`
   .chip > * {
     position: relative;
   }
-  button.chip:hover {
-    background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    button.chip:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+    }
   }
 
   /* ---------------------------------------------------------- map */
@@ -516,8 +520,10 @@ export const cardStyles = css`
     opacity: 0;
     transition: opacity 80ms ease-in-out;
   }
-  .option:hover::before {
-    opacity: 0.2;
+  @media (hover: hover) and (pointer: fine) {
+    .option:hover::before {
+      opacity: 0.2;
+    }
   }
   .option[aria-checked="true"] {
     color: var(--text-primary-color, #fff);
@@ -571,8 +577,10 @@ export const cardStyles = css`
     pointer-events: none;
     transition: opacity 180ms ease-in-out;
   }
-  .quick-item:hover::before {
-    opacity: 0.3;
+  @media (hover: hover) and (pointer: fine) {
+    .quick-item:hover::before {
+      opacity: 0.3;
+    }
   }
   /* One ring, on the tile, and only for keyboard focus */
   .quick-item:has(:focus-visible) {
@@ -664,8 +672,10 @@ export const cardStyles = css`
     pointer-events: none;
     z-index: -1;
   }
-  .button:hover:not(:disabled)::before {
-    opacity: 0.3;
+  @media (hover: hover) and (pointer: fine) {
+    .button:hover:not(:disabled)::before {
+      opacity: 0.3;
+    }
   }
   .button.primary {
     flex: 2 1 0;
@@ -675,8 +685,10 @@ export const cardStyles = css`
     background: var(--card-accent);
     opacity: 1;
   }
-  .button.primary:hover:not(:disabled)::before {
-    opacity: 0.9;
+  @media (hover: hover) and (pointer: fine) {
+    .button.primary:hover:not(:disabled)::before {
+      opacity: 0.9;
+    }
   }
   .button.icon {
     flex: 0 0 42px;
@@ -733,8 +745,10 @@ export const cardStyles = css`
   .menu-item ha-icon {
     color: var(--primary-text-color);
   }
-  .menu-item:hover {
-    background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .menu-item:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+    }
   }
   .menu-item .dot {
     position: absolute;
@@ -810,8 +824,10 @@ export const cardStyles = css`
     color: var(--secondary-text-color);
     --mdc-icon-size: 24px;
   }
-  .icon-button:hover {
-    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .icon-button:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    }
   }
   .dialog-content {
     flex: 1;
@@ -939,8 +955,10 @@ export const cardStyles = css`
     opacity: 0.2;
     pointer-events: none;
   }
-  .pill:hover::before {
-    opacity: 0.3;
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover::before {
+      opacity: 0.3;
+    }
   }
   .pill:focus {
     outline: none;
@@ -1035,8 +1053,10 @@ export const cardStyles = css`
     border-radius: 50%;
     --mdc-icon-size: 18px;
   }
-  .stepper button:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .stepper button:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+    }
   }
   .stepper button:disabled {
     color: var(--disabled-text-color, #bdbdbd);
@@ -1093,8 +1113,10 @@ export const cardStyles = css`
     color: var(--card-accent);
     --mdc-icon-size: 18px;
   }
-  .text-button:hover {
-    background: color-mix(in srgb, var(--card-accent) 12%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .text-button:hover {
+      background: color-mix(in srgb, var(--card-accent) 12%, transparent);
+    }
   }
   a.text-button {
     text-decoration: none;
@@ -1183,8 +1205,10 @@ export const cardStyles = css`
     opacity: 0.2;
     transition: opacity 180ms ease-in-out;
   }
-  .action-tile:hover::before {
-    opacity: 0.3;
+  @media (hover: hover) and (pointer: fine) {
+    .action-tile:hover::before {
+      opacity: 0.3;
+    }
   }
   .action-tile > * {
     position: relative;
@@ -1757,8 +1781,10 @@ export const menuStyles = css`
     color: var(--primary-text-color);
     --mdc-icon-size: 20px;
   }
-  .menu-option:hover {
-    background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .menu-option:hover {
+      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+    }
   }
   .menu-option:focus-visible {
     outline: none;

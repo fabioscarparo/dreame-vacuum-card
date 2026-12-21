@@ -15,11 +15,11 @@ import { hasValue } from "./entities";
 import { roomColor, type RoomInfo } from "./map/map-view";
 import type { HassEntity } from "./types";
 import { inSentence, type StringKey } from "./localize";
+import type { RemoteDir } from "./remote";
+
+export type { RemoteDir };
 
 export type SheetName = "cleaning" | "rooms" | "station" | "maintenance" | "settings" | "history" | "remote";
-
-/** Directions of the remote control pad. */
-export type RemoteDir = "forward" | "back" | "left" | "right";
 
 export const SHEETS: Array<{ name: SheetName; icon: string }> = [
   { name: "cleaning", icon: "mdi:tune-variant" },
@@ -450,14 +450,23 @@ function weekdays(host: Host, mask: string): string {
   return [...mask].map((c, i) => (c === "1" ? fmt.format(new Date(2023, 0, 1 + i)) : "")).filter(Boolean).join(", ");
 }
 
+export type HistoryRun = Record<string, any> & { key: string };
+
+/** Valid cleaning history runs from `sensor.cleaning_history` attributes (skips empty keys or invalid timestamps). */
+export function historyRunsFromAttributes(attributes: Record<string, unknown>): HistoryRun[] {
+  return Object.entries(attributes)
+    .filter(([key, v]) => {
+      if (!key.trim() || !v || typeof v !== "object") return false;
+      const ts = Number((v as Record<string, unknown>).timestamp);
+      return Number.isFinite(ts) && ts > 0;
+    })
+    .map(([key, v]) => ({ key, ...(v as Record<string, any>) }) as HistoryRun);
+}
+
 /** Totals, recent cleanings with their maps, and obstacle photos. */
 export function historySheet(host: SheetHost) {
   const hist = host.st(host.eid("sensor.cleaning_history"));
-  const runs = hist
-    ? Object.entries(hist.attributes)
-        .filter(([, v]) => v && typeof v === "object" && "timestamp" in (v as object))
-        .map(([key, v]) => ({ key, ...(v as Record<string, any>) }) as Record<string, any> & { key: string })
-    : [];
+  const runs = hist ? historyRunsFromAttributes(hist.attributes) : [];
   const pictures = Object.values((host.mapCamera?.attributes.cleaning_history_picture ?? {}) as Record<string, string>);
   const obstacles = Object.entries((host.mapCamera?.attributes.obstacles ?? {}) as Record<string, any>);
   const obstaclePics = Object.entries((host.mapCamera?.attributes.obstacle_picture ?? {}) as Record<string, string>);

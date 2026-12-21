@@ -4,7 +4,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { floorOf, integrationVersion } from "../src/entities";
+import { floorOf, integrationVersion, resolve } from "../src/entities";
 import type { HassEntity, HomeAssistant } from "../src/types";
 
 const vacuum = (attributes: Record<string, unknown>): HassEntity => ({
@@ -68,4 +68,62 @@ test("the integration is found by its icon or by its repository", () => {
 test("there is no integration version without its update entity", () => {
   assert.equal(integrationVersion(withStates(card)), undefined);
   assert.equal(integrationVersion(withStates()), undefined);
+});
+
+const entityState = (entity_id: string, state: string, attributes: Record<string, unknown> = {}): HassEntity => ({
+  entity_id,
+  state,
+  attributes,
+  last_changed: "",
+  last_updated: "",
+});
+
+const makeHass = (states: HassEntity[], keys: Record<string, string>): HomeAssistant => ({
+  states: Object.fromEntries(states.map((s) => [s.entity_id, s])),
+  entities: Object.fromEntries(
+    Object.entries(keys).map(([entity_id, translation_key]) => [
+      entity_id,
+      { entity_id, device_id: "device-1", platform: "dreame_vacuum", translation_key },
+    ]),
+  ),
+  devices: { "device-1": { id: "device-1", name: "Robot" } },
+  language: "en",
+  locale: { language: "en" },
+  themes: {},
+  config: {},
+  callService: async () => undefined,
+  callWS: async () => undefined as any,
+});
+
+test("resolve prefers a live entity over a restored duplicate with the same key", () => {
+  const restored = entityState("select.robot_mode", "sweeping", { restored: true });
+  const live = entityState("select.robot_mode_2", "mopping");
+  const hass = makeHass([restored, live], {
+    "select.robot_mode": "cleaning_mode",
+    "select.robot_mode_2": "cleaning_mode",
+  });
+  const res = resolve(hass, { type: "custom:dreame-card", device_id: "device-1" });
+  assert.equal(res.global.get("select.cleaning_mode"), "select.robot_mode_2");
+});
+
+test("resolve keeps a live entity even if a restored duplicate appears later", () => {
+  const live = entityState("select.robot_mode", "sweeping");
+  const restored = entityState("select.robot_mode_2", "mopping", { restored: true });
+  const hass = makeHass([live, restored], {
+    "select.robot_mode": "cleaning_mode",
+    "select.robot_mode_2": "cleaning_mode",
+  });
+  const res = resolve(hass, { type: "custom:dreame-card", device_id: "device-1" });
+  assert.equal(res.global.get("select.cleaning_mode"), "select.robot_mode");
+});
+
+test("resolve prefers a live unavailable entity over a restored unavailable one", () => {
+  const restored = entityState("sensor.robot_status", "unavailable", { restored: true });
+  const live = entityState("sensor.robot_status_2", "unavailable");
+  const hass = makeHass([restored, live], {
+    "sensor.robot_status": "status",
+    "sensor.robot_status_2": "status",
+  });
+  const res = resolve(hass, { type: "custom:dreame-card", device_id: "device-1" });
+  assert.equal(res.global.get("sensor.status"), "sensor.robot_status_2");
 });

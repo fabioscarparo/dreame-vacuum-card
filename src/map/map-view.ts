@@ -140,8 +140,13 @@ export class DreameCardMap extends LitElement {
   }
 
   disconnectedCallback() {
-    super.disconnectedCallback();
     this._ro?.disconnect();
+    this._ro = undefined;
+    this._pointers.clear();
+    this._gesture = undefined;
+    this._draft = undefined;
+    this._edit = undefined;
+    super.disconnectedCallback();
   }
 
   /** Total clockwise rotation: the map's own plus the configured one. */
@@ -714,8 +719,10 @@ export class DreameCardMap extends LitElement {
       padding: 0;
       --mdc-icon-size: 20px;
     }
-    .controls button:hover {
-      background: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-background-color, #fff));
+    @media (hover: hover) and (pointer: fine) {
+      .controls button:hover {
+        background: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-background-color, #fff));
+      }
     }
     .controls button:focus-visible {
       outline: 2px solid var(--map-accent);

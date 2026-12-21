@@ -59,7 +59,7 @@ export function isUsable(st?: HassEntity): st is HassEntity {
 function better(hass: HomeAssistant, candidate: string, current: string): boolean {
   const a = hass.states[candidate];
   const b = hass.states[current];
-  const score = (s?: HassEntity) => (s ? (s.attributes.restored ? 1 : 0) + (hasValue(s) ? 2 : 0) : 0);
+  const score = (s?: HassEntity) => (s ? (hasValue(s) ? 2 : 0) + (s.attributes.restored ? 0 : 1) : -1);
   return score(a) > score(b);
 }
 

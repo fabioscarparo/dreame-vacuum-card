@@ -26,6 +26,7 @@ import { worldBox } from "./map/viewport";
 import { MAX_ZONES, roomColor, type RoomInfo } from "./map/map-view";
 import { numberInput, onKey, selectPill } from "./controls";
 import { HAS_POPOVER, Popover } from "./popover";
+import { REMOTE_MOVES, RemoteController, type RemoteDir } from "./remote";
 import { buildDebugInfo, downloadJson } from "./debug";
 import { onStripPointerDown, onStripPointerMove, onStripPointerUp, onStripScroll, updateFade, wheelToHorizontal } from "./scroll";
 import { CONSUMABLES, consumablePart, maintenancePart, partText, uniqueParts } from "./consumables";
@@ -39,7 +40,6 @@ import {
   roomsSheet,
   settingsSheet,
   stationSheet,
-  type RemoteDir,
   type SheetHost,
   type SheetName,
 } from "./sheets";
@@ -73,18 +73,6 @@ const IDLE = new Set(["idle", "completed", "complete", "off", "standby", "no_tas
 const TANK_OK = new Set(["installed", "enabled", "normal", "ok", "sufficient", "available", "idle"]);
 const TANK_KEYS = ["sensor.clean_water_tank_status", "sensor.dirty_water_tank_status", "sensor.dust_bag_status", "sensor.detergent_status"];
 const PENDING_MS = 5000;
-/** Remote control: one move every REMOTE_MS while a direction is held. */
-const REMOTE_MS = 400;
-/**
- * Move per direction, normal and fast: velocity in mm/s (forward positive), rotation in
- * degrees (left positive), within the service's -600..600 and -360..360.
- */
-const REMOTE_MOVES: Record<RemoteDir, (fast: boolean) => { rotation: number; velocity: number }> = {
-  forward: (fast) => ({ rotation: 0, velocity: fast ? 300 : 150 }),
-  back: (fast) => ({ rotation: 0, velocity: fast ? -200 : -100 }),
-  left: (fast) => ({ rotation: fast ? 90 : 45, velocity: 0 }),
-  right: (fast) => ({ rotation: fast ? -90 : -45, velocity: 0 }),
-};
 /** One empty list for hidden layers, so the map sees the same value every render. */
 const NONE: never[] = [];
 /** Height of the band at the bottom of the map kept free for the room strip or the hint, in px. */
@@ -146,7 +134,12 @@ export class DreameCard extends LitElement implements SheetHost {
   private _options = new Popover(this, "select-menu");
   remoteDir?: RemoteDir;
   remoteFast = false;
-  private _remoteTimer?: number;
+  private _remote = new RemoteController(
+    (move) => this._sendRemoteMove(move),
+    400,
+    (err) => this._handleRemoteError(err),
+  );
+  private _pendingExpiryTimer?: ReturnType<typeof setTimeout>;
   /** Photo and details of the obstacle tapped on the map. */
   private _obstaclePop = new Popover(this, "obstacle-pop", 240);
   private _extrasCache?: { key?: HassEntity; furniture: Furniture[]; carpets: number[][]; obstacles: Obstacle[] };
@@ -163,8 +156,10 @@ export class DreameCard extends LitElement implements SheetHost {
     if (config.modes && (!Array.isArray(config.modes) || config.modes.some((m) => !ALL_MODES.includes(m)))) {
       throw new Error(`modes must be a list of: ${ALL_MODES.join(", ")}`);
     }
+    const targetChanged = !!this._config && (this._config.device_id !== config.device_id || this._config.entity !== config.entity);
     this._config = { ...config };
     this._mode = config.default_mode && ALL_MODES.includes(config.default_mode) ? config.default_mode : (config.modes?.[0] ?? "all");
+    if (targetChanged) this._resetRobotState();
     if (config.color) this.style.setProperty("--card-accent", colorVar(config.color));
     else this.style.removeProperty("--card-accent");
     if (this._hass) {
@@ -172,6 +167,36 @@ export class DreameCard extends LitElement implements SheetHost {
       this._syncMap();
     }
     this.requestUpdate();
+  }
+
+  /** Clears robot-specific UI state when the card is pointed at another device. */
+  private _resetRobotState() {
+    if (this.isConnected) {
+      this._options.close();
+      this._obstaclePop.close();
+    }
+    this._remoteHalt(false);
+    this._sheet = undefined;
+    this._shownSheet = undefined;
+    this._stripRoom = undefined;
+    this.confirming = undefined;
+    this.expanded.clear();
+    this._selected = [];
+    this._zones = [];
+    this._point = undefined;
+    this._floor = undefined;
+    this._repeats = 1;
+    this._pending.clear();
+    if (this._pendingExpiryTimer !== undefined) {
+      clearTimeout(this._pendingExpiryTimer);
+      this._pendingExpiryTimer = undefined;
+    }
+    for (const d of this._drafts.values()) window.clearTimeout(d.timer);
+    this._drafts.clear();
+    this._image = undefined;
+    this._imageLoading = undefined;
+    this._imageModel = undefined;
+    this._extrasCache = undefined;
   }
 
   /** Receives every state change of the instance; redraws only when the robot's data changed. */
@@ -244,6 +269,12 @@ export class DreameCard extends LitElement implements SheetHost {
     this._loader.dispose();
     this._imageLoading = undefined;
     for (const d of this._drafts.values()) window.clearTimeout(d.timer);
+    this._drafts.clear();
+    this._pending.clear();
+    if (this._pendingExpiryTimer !== undefined) {
+      clearTimeout(this._pendingExpiryTimer);
+      this._pendingExpiryTimer = undefined;
+    }
   }
 
   /** Masonry height in rows of about 50 px. */
@@ -378,15 +409,12 @@ export class DreameCard extends LitElement implements SheetHost {
   /** Starts moving in a direction, repeating the move until remoteStop(). */
   remoteStart(dir: RemoteDir) {
     if (this.remoteDir === dir) return;
-    this._remoteHalt(false);
     this.remoteDir = dir;
-    const step = () => this._remoteSend(REMOTE_MOVES[dir](this.remoteFast));
-    step();
-    this._remoteTimer = window.setInterval(step, REMOTE_MS);
+    this._remote.start(() => REMOTE_MOVES[dir](this.remoteFast));
     this.requestUpdate();
   }
 
-  /** Stops the robot (one last move of zero). */
+  /** Stops the robot (one last move of zero), serialised after any in-flight move. */
   remoteStop() {
     this._remoteHalt(true);
   }
@@ -403,22 +431,27 @@ export class DreameCard extends LitElement implements SheetHost {
 
   /** Ends the repeat; `send` adds a stop command when the robot was moving. */
   private _remoteHalt(send: boolean) {
-    window.clearInterval(this._remoteTimer);
-    this._remoteTimer = undefined;
-    if (send && this.remoteDir) this._remoteSend({ rotation: 0, velocity: 0 });
+    const active = !!this.remoteDir;
+    this.remoteDir = undefined;
+    this._remote.stop(send && active);
+    if (active) this.requestUpdate();
+  }
+
+  /** Sends one remote move step; errors are handled by RemoteController. */
+  private _sendRemoteMove(move: { rotation: number; velocity: number }) {
+    const hass = this._hass;
+    if (!hass) return Promise.reject(new Error("Home Assistant is unavailable"));
+    return hass.callService(DOMAIN, "vacuum_remote_control_move_step", { entity_id: this.res.vacuum, ...move });
+  }
+
+  /** Stops the repeat on a failure and shows one toast, not one per step. */
+  private _handleRemoteError(err: unknown) {
+    this._remote.stop(false);
+    const msg = err instanceof Error ? err.message : String(err);
+    this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this.t("error.service", { msg }) }, bubbles: true, composed: true }));
     if (this.remoteDir) {
       this.remoteDir = undefined;
       this.requestUpdate();
-    }
-  }
-
-  /** One move; a failure stops the repeat and shows one toast, not one per step. */
-  private async _remoteSend(move: { rotation: number; velocity: number }) {
-    try {
-      await this._hass?.callService(DOMAIN, "vacuum_remote_control_move_step", { entity_id: this.res.vacuum, ...move });
-    } catch (err: any) {
-      this._remoteHalt(false);
-      this.dispatchEvent(new CustomEvent("hass-notification", { detail: { message: this.t("error.service", { msg: err?.message ?? String(err) }) }, bubbles: true, composed: true }));
     }
   }
 
@@ -505,17 +538,29 @@ export class DreameCard extends LitElement implements SheetHost {
   /** Remembers a value sent to the robot until its state follows or 5 s pass. */
   private _optimistic(id: string, value: string) {
     this._pending.set(id, { value, until: Date.now() + PENDING_MS });
-    window.setTimeout(() => {
+    this._schedulePendingExpiry();
+    this.requestUpdate();
+  }
+
+  private _schedulePendingExpiry() {
+    if (this._pendingExpiryTimer !== undefined) clearTimeout(this._pendingExpiryTimer);
+    if (!this._pending.size) {
+      this._pendingExpiryTimer = undefined;
+      return;
+    }
+    const next = Math.min(...[...this._pending.values()].map((p) => p.until));
+    this._pendingExpiryTimer = setTimeout(() => {
+      this._pendingExpiryTimer = undefined;
       this._dropSettledPending();
       this.requestUpdate();
-    }, PENDING_MS + 50);
-    this.requestUpdate();
+    }, Math.max(0, next - Date.now() + 1));
   }
 
   /** Drops pending values the state has reached, or that timed out. */
   private _dropSettledPending() {
     const now = Date.now();
     for (const [id, p] of this._pending) if (p.until <= now || this.st(id)?.state === p.value) this._pending.delete(id);
+    this._schedulePendingExpiry();
   }
 
   // ---------------------------------------------------------------- modes and selection

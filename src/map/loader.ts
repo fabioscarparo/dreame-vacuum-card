@@ -27,6 +27,7 @@ export class MapLoader {
   private abort?: AbortController;
   private nextAllowed = 0;
   private timer?: ReturnType<typeof setTimeout>;
+  private disposed = false;
 
   constructor(
     private onChange: () => void,
@@ -37,6 +38,7 @@ export class MapLoader {
 
   /** Call on every hass update with the camera's entity_picture; fetches only when `key` changed. */
   update(hass: HomeAssistant, picture: string | undefined, key: string | undefined = picture, keepPath = false) {
+    this.disposed = false;
     this.hass = hass;
     this.keepPath = keepPath;
     if (!picture) {
@@ -58,7 +60,9 @@ export class MapLoader {
 
   /** Cancels any pending or in-flight download (card disconnected); keeps the last decoded map. */
   dispose() {
+    this.disposed = true;
     this._cancelPending();
+    this.hass = undefined;
     this.loading = false;
   }
 
@@ -76,7 +80,7 @@ export class MapLoader {
 
   /** Starts the next download once the throttle/backoff window passes, unless one is running. */
   private schedule() {
-    if (this.inflight) return;
+    if (this.disposed || this.inflight) return;
     if (this.timer !== undefined) clearTimeout(this.timer);
     const wait = Math.max(0, this.nextAllowed - Date.now());
     this.timer = setTimeout(() => {
@@ -89,7 +93,7 @@ export class MapLoader {
   private async fetch() {
     const req = this.queued;
     const hass = this.hass;
-    if (!req || !hass) return;
+    if (this.disposed || !req || !hass) return;
     this.queued = undefined;
     this.inflight = true;
     this.nextAllowed = Date.now() + this.minInterval;
@@ -118,7 +122,7 @@ export class MapLoader {
       this.loadedKey = req.key;
       this.error = undefined;
     } catch (err: any) {
-      if (this.abort !== controller) return;
+      if (this.abort !== controller || this.disposed) return;
       this.error = err?.name === "AbortError" ? "Request timed out" : (err?.message ?? String(err));
       this.nextAllowed = Date.now() + this.retryDelay;
     } finally {
@@ -127,8 +131,10 @@ export class MapLoader {
         this.abort = undefined;
         this.loading = false;
         this.inflight = false;
-        this.onChange();
-        if (this.queued) this.schedule();
+        if (!this.disposed) {
+          this.onChange();
+          if (this.queued) this.schedule();
+        }
       }
     }
   }

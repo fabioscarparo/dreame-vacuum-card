@@ -47,6 +47,8 @@ export class Popover implements ReactiveController {
   closedAt = 0;
   private anchor?: HTMLElement;
   private keyboard = false;
+  private shownKey?: string;
+  private shownAnchor?: HTMLElement;
 
   constructor(private host: Host, readonly cls: string, private minWidth = 260) {
     host.addController(this);
@@ -54,7 +56,7 @@ export class Popover implements ReactiveController {
 
   /** The popover element in the host's shadow root. */
   private get el(): HTMLElement | null {
-    return this.host.renderRoot.querySelector<HTMLElement>(`.${this.cls}`);
+    return this.host.renderRoot?.querySelector<HTMLElement>(`.${this.cls}`) ?? null;
   }
 
   /** Opens for `key` next to `anchor`; opening the same key again closes it. */
@@ -80,17 +82,28 @@ export class Popover implements ReactiveController {
   hostUpdated() {
     const el = this.el;
     if (!el || !HAS_POPOVER) return;
+    if (!this.key) {
+      if (el.matches(":popover-open")) el.hidePopover();
+      return;
+    }
+    if (!this.anchor?.isConnected) {
+      this.close();
+      return;
+    }
     const isOpen = el.matches(":popover-open");
-    if (this.key && this.anchor?.isConnected && !isOpen) {
+    const needsRefresh = this.shownKey !== this.key || this.shownAnchor !== this.anchor;
+    if (!isOpen) {
       el.showPopover();
+      window.addEventListener("scroll", this.onScroll, true);
+      window.addEventListener("resize", this.onResize);
+    }
+    if (!isOpen || needsRefresh) {
       placePopover(el, this.anchor, this.minWidth);
       const first = el.querySelector<HTMLElement>('[aria-selected="true"]') ?? el.querySelector<HTMLElement>('[role="option"]');
       first?.focus({ preventScroll: true });
       first?.scrollIntoView({ block: "nearest" });
-      window.addEventListener("scroll", this.onScroll, true);
-      window.addEventListener("resize", this.onResize);
-    } else if (!this.key && isOpen) {
-      el.hidePopover();
+      this.shownKey = this.key;
+      this.shownAnchor = this.anchor;
     }
   }
 
@@ -144,6 +157,8 @@ export class Popover implements ReactiveController {
     const inside = !!root.activeElement?.closest?.(`.${this.cls}`);
     this.key = undefined;
     this.anchor = undefined;
+    this.shownKey = undefined;
+    this.shownAnchor = undefined;
     this.closedAt = Date.now();
     this.host.requestUpdate();
     if (inside && this.keyboard && anchor?.isConnected) anchor.focus({ preventScroll: true });

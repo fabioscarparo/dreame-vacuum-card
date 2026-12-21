@@ -86,8 +86,10 @@ const baseStyles = css`
     transition: opacity 180ms ease-in-out;
     pointer-events: none;
   }
-  .tinted:hover:not(:disabled)::before {
-    opacity: 0.3;
+  @media (hover: hover) and (pointer: fine) {
+    .tinted:hover:not(:disabled)::before {
+      opacity: 0.3;
+    }
   }
   .tinted > * {
     position: relative;

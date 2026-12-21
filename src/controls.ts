@@ -159,10 +159,14 @@ function toggle(host: Host, st: HassEntity, name: string) {
 
 /** Stepper for short ranges (up to 40 steps), slider for long ones. */
 export function numberInput(host: Host, st: HassEntity, name: string) {
-  const min = Number(st.attributes.min ?? 0);
-  const max = Number(st.attributes.max ?? 100);
-  const step = Number(st.attributes.step ?? 1) || 1;
-  const value = Number(host.value(st.entity_id) ?? st.state);
+  const rawMin = Number(st.attributes.min ?? 0);
+  const rawMax = Number(st.attributes.max ?? 100);
+  const min = Number.isFinite(rawMin) ? rawMin : 0;
+  const max = Number.isFinite(rawMax) && rawMax >= min ? rawMax : min;
+  const rawStep = Number(st.attributes.step ?? 1);
+  const step = Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1;
+  const rawValue = Number(host.value(st.entity_id) ?? st.state);
+  const value = Number.isFinite(rawValue) ? Math.min(max, Math.max(min, rawValue)) : min;
   const unit = st.attributes.unit_of_measurement ? ` ${st.attributes.unit_of_measurement}` : "";
   const digits = String(step).split(".")[1]?.length ?? 0;
   const shown = Number.isFinite(value) ? `${value.toFixed(digits)}${unit}` : st.state;
@@ -209,6 +213,11 @@ function timeInput(host: Host, st: HassEntity, name: string) {
     type="time"
     aria-label=${name}
     .value=${v}
-    @change=${(e: Event) => host.setTime(st.entity_id, `${(e.target as HTMLInputElement).value}:00`)}
+    step="60"
+    @change=${(e: Event) => {
+      const input = e.target as HTMLInputElement;
+      if (input.value) host.setTime(st.entity_id, `${input.value}:00`);
+      else input.value = v;
+    }}
   />`;
 }
