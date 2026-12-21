@@ -2,6 +2,16 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [0.1.9] - 2026-12-21
+
+### Fixes
+- **Duplicate entity resolution**: when a robot had both a live entity and an orphaned `restored` copy for the same key, the restored one could win over the live entity. Live entities now always take priority.
+- **Remote control ordering**: move steps are now serialised one at a time, so a slow response cannot arrive after the stop command when you let go.
+- **Switching robot in the editor**: changing `device_id` or `entity` now clears selections, timers, cached images and open panels from the previous robot.
+- **Popover repositioning**: tapping a second obstacle or option pill while a popover is already open now moves the panel to the new anchor instead of keeping the old position.
+- **Cleaning history and inputs**: invalid or empty cleaning history rows are skipped, numeric controls clamp out-of-range attributes safely, and clearing a time field restores the previous value instead of sending an empty time.
+- **Touch hover states and disconnect cleanup**: hover highlights apply only on pointer devices with hover support, and disconnecting the card cancels pending timers, map fetches and active map gestures cleanly.
+
 ## [0.1.8] - 2026-12-17
 
 ### Fixes
