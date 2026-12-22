@@ -228,7 +228,7 @@ For compact dashboards, the bundle also registers three native-style feature row
 </picture>
 
 - **`custom:dreame-card-rooms-feature`** (*Dreame Card rooms*): horizontally scrollable room chips. Tap rooms in the desired sequence, then press play.
-- **`custom:dreame-card-setting-feature`** (*Dreame Card setting*): a single select row (with visual picker) supporting `cleaning_mode`, `suction_level`, `cleangenius`, `cleaning_route`, `mop_pad_humidity`, `mop_pressure`, `water_temperature`, `washing_mode`, `drying_time`, `auto_empty_mode`, `self_clean_frequency`, `carpet_cleaning`, and `selected_map` (the floor, on multi-floor robots; locked during a run).
+- **`custom:dreame-card-setting-feature`** (*Dreame Card setting*): a single select row (with visual picker) supporting `cleaning_mode`, `suction_level`, `cleangenius`, `cleaning_route`, `water_volume`, `mop_pad_humidity`, `mop_pressure`, `water_temperature`, `washing_mode`, `drying_time`, `auto_empty_mode`, `self_clean_frequency`, `carpet_cleaning`, and `selected_map` (the floor, on multi-floor robots; locked during a run).
 - **`custom:dreame-card-station-feature`** (*Dreame Card station*): quick buttons for base-station actions. By default it shows the first four your robot has; pick the ones you want in the visual editor, which lists only your robot's station buttons, or via `actions` in YAML (in the order to show them): `self_clean`, `manual_drying`, `start_auto_empty`, `manual_dust_bag_drying`, `base_station_cleaning`, `empty_water_tank`, `water_tank_draining`, `base_station_self_repair`.
 
 ```yaml
