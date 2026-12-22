@@ -23,7 +23,8 @@ export class MapLoader {
   private loadedKey?: string;
   private queued?: { url: string; key: string };
   private keepPath = false;
-  private inflight = false;
+  /** Key of the frame being downloaded, if any. */
+  private inflight?: string;
   private abort?: AbortController;
   private nextAllowed = 0;
   private timer?: ReturnType<typeof setTimeout>;
@@ -53,7 +54,7 @@ export class MapLoader {
       return;
     }
     const versionKey = key || picture;
-    if (versionKey === this.loadedKey || versionKey === this.queued?.key) return;
+    if (versionKey === this.loadedKey || versionKey === this.inflight || versionKey === this.queued?.key) return;
     this.queued = { url: picture, key: versionKey };
     this.schedule();
   }
@@ -66,6 +67,16 @@ export class MapLoader {
     this.loading = false;
   }
 
+  /** Forgets everything about the current map (the card now shows another robot). */
+  reset() {
+    this._cancelPending();
+    this.map = undefined;
+    this.error = undefined;
+    this.loadedKey = undefined;
+    this.loading = false;
+    this.nextAllowed = 0;
+  }
+
   private _cancelPending() {
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
@@ -75,12 +86,12 @@ export class MapLoader {
     const ctrl = this.abort;
     this.abort = undefined;
     ctrl?.abort();
-    this.inflight = false;
+    this.inflight = undefined;
   }
 
   /** Starts the next download once the throttle/backoff window passes, unless one is running. */
   private schedule() {
-    if (this.disposed || this.inflight) return;
+    if (this.disposed || this.inflight !== undefined) return;
     if (this.timer !== undefined) clearTimeout(this.timer);
     const wait = Math.max(0, this.nextAllowed - Date.now());
     this.timer = setTimeout(() => {
@@ -95,7 +106,7 @@ export class MapLoader {
     const hass = this.hass;
     if (this.disposed || !req || !hass) return;
     this.queued = undefined;
-    this.inflight = true;
+    this.inflight = req.key;
     this.nextAllowed = Date.now() + this.minInterval;
     if (!this.map) {
       this.loading = true;
@@ -130,7 +141,7 @@ export class MapLoader {
       if (this.abort === controller) {
         this.abort = undefined;
         this.loading = false;
-        this.inflight = false;
+        this.inflight = undefined;
         if (!this.disposed) {
           this.onChange();
           if (this.queued) this.schedule();

@@ -199,3 +199,49 @@ test("keepPath preserves the active path when a same-floor frame omits paths, an
   assert.deepEqual(loader.map?.paths, []);
   loader.dispose();
 });
+
+test("updates with the same frame during its download do not download it again", async () => {
+  let calls = 0;
+  let resolveFetch!: (response: Response) => void;
+  const hass = fakeHass(() => {
+    calls++;
+    return new Promise<Response>((resolve) => { resolveFetch = resolve; });
+  });
+  const counter = countingLoader(5, 1000, 10);
+  const { loader } = counter;
+  loader.update(hass, "/map", "/map#1");
+  await until(() => calls === 1);
+  for (let i = 0; i < 3; i++) loader.update(hass, "/map", "/map#1");
+  resolveFetch(new Response(makeMapPng(fakeMap([])) as BodyInit, { status: 200 }));
+  await until(() => counter.done === 1);
+  // Nothing more may start: a fixed wait past the throttle window
+  await wait(30);
+  assert.equal(calls, 1);
+
+  // A newer frame that arrives during a download is still fetched after it
+  loader.update(hass, "/map", "/map#2");
+  await until(() => calls === 2);
+  loader.update(hass, "/map", "/map#3");
+  resolveFetch(new Response(makeMapPng(fakeMap([])) as BodyInit, { status: 200 }));
+  await until(() => calls === 3);
+  assert.equal(calls, 3);
+  loader.dispose();
+});
+
+test("reset forgets the map, so another robot's failed download does not show it", async () => {
+  const hass = fakeHass((url) =>
+    Promise.resolve(url.includes("other") ? new Response("err", { status: 404 }) : new Response(makeMapPng(fakeMap([])) as BodyInit, { status: 200 })),
+  );
+  const counter = countingLoader(5, 1000, 10);
+  const { loader } = counter;
+  loader.update(hass, "/map?v=1");
+  await until(() => counter.done === 1);
+  assert.ok(loader.map);
+  loader.reset();
+  assert.equal(loader.map, undefined);
+  loader.update(hass, "/other?v=1");
+  await until(() => counter.done === 2);
+  assert.ok(loader.error);
+  assert.equal(loader.map, undefined);
+  loader.dispose();
+});

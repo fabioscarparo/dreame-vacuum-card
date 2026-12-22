@@ -60,3 +60,31 @@ test("reports an error for the active move and ignores stale failures after stop
   await wait(5);
   assert.equal(errors.length, 1);
 });
+
+test("a second stop, as lostpointercapture sends after pointerup, keeps the queued stop", async () => {
+  const sent: RemoteMove[] = [];
+  const pending: Array<() => void> = [];
+  const controller = new RemoteController((move) => {
+    sent.push(move);
+    return new Promise<void>((resolve) => pending.push(resolve));
+  }, 100);
+
+  controller.start(() => REMOTE_MOVES.forward(false));
+  controller.stop(true);
+  controller.stop(false);
+  controller.stop(true);
+
+  pending.shift()!();
+  await wait(5);
+  assert.deepEqual(sent, [
+    { rotation: 0, velocity: 150 },
+    { rotation: 0, velocity: 0 },
+  ]);
+
+  // A new press goes on working after it
+  pending.shift()!();
+  await wait(5);
+  controller.start(() => REMOTE_MOVES.left(false));
+  assert.deepEqual(sent.at(-1), { rotation: 45, velocity: 0 });
+  controller.stop(false);
+});

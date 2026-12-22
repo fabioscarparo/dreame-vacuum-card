@@ -63,6 +63,21 @@ function better(hass: HomeAssistant, candidate: string, current: string): boolea
   return score(a) > score(b);
 }
 
+/**
+ * True when something every entity is shown with differs between two hass objects: the
+ * registries, the language, or the state formatter, which Home Assistant replaces once
+ * the translations are loaded, without touching any state.
+ */
+export function displayChanged(old: HomeAssistant, hass: HomeAssistant): boolean {
+  return (
+    old.entities !== hass.entities ||
+    old.devices !== hass.devices ||
+    old.locale !== hass.locale ||
+    old.language !== hass.language ||
+    old.formatEntityState !== hass.formatEntityState
+  );
+}
+
 /** Device id from the config: `device_id`, or the device of `entity`. */
 export function findDeviceId(hass: HomeAssistant, config: CardConfig): string | undefined {
   if (config.device_id) return config.device_id;

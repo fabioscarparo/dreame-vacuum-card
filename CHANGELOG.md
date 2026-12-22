@@ -2,6 +2,20 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [Unreleased]
+
+### Fixes
+- **Remote control stop**: letting go of an arrow while the last move was still being sent could drop the stop command, a regression of 0.1.9. The stop now always follows the last move.
+- **Zone being moved**: putting a second finger on the map while moving or resizing a zone left it drawn in the new place while the robot got the old one. The zone now goes back to where it was.
+- **Untranslated states**: when Home Assistant loaded its translations after the card, states could stay as raw values, such as `charging_completed`, until the robot changed. The card and the tile features now redraw as soon as the translations arrive.
+- **Maps in the cleaning history**: two cleanings started in the same minute, or a skipped row, shifted the maps of the ones after them. Each cleaning now shows its own map.
+- **Switching robot in the editor**: the map of the previous robot stayed on the card when the new one could not be downloaded.
+- **Obstacle panel**: opening a sheet with the panel of an obstacle open made the panel appear again when the sheet was closed.
+
+### Performance
+- The map is no longer downloaded twice when Home Assistant updates the card during the download.
+- A card hidden by a visibility condition no longer downloads the map.
+
 ## [0.1.9] - 2026-12-21
 
 ### Fixes
@@ -107,6 +121,8 @@ First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard
 - `Tasshack/dreame-vacuum` integration
 - Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
 
+[Unreleased]: https://github.com/fabioscarparo/dreame-vacuum-card/compare/v0.1.9...HEAD
+[0.1.9]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.9
 [0.1.8]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.8
 [0.1.7]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.7
 [0.1.6]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.6

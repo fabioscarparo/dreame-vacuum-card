@@ -276,7 +276,9 @@ export class DreameCardMap extends LitElement {
     this._pointers.set(ev.pointerId, p);
     if (this._pointers.size === 2) {
       const [a, b] = [...this._pointers.values()];
+      // The pinch replaces the zone being drawn, moved or resized: what is shown stays what is sent
       this._draft = undefined;
+      this._edit = undefined;
       this._gesture = { kind: "pinch", start: p, last: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dist: Math.hypot(a[0] - b[0], a[1] - b[1]), moved: true };
       return;
     }

@@ -13,7 +13,7 @@
 // entity of the robot changes.
 
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
-import { DOMAIN, entityLabel, floorOf, hasValue, humanize, isUsable, listRooms, resolve, RUNNING, type Resolved, type RoomInfo } from "./entities";
+import { DOMAIN, displayChanged, entityLabel, floorOf, hasValue, humanize, isUsable, listRooms, resolve, RUNNING, type Resolved, type RoomInfo } from "./entities";
 import { t } from "./localize";
 import { HAS_POPOVER, Popover } from "./popover";
 import { STATION_ACTIONS } from "./sheets";
@@ -165,7 +165,7 @@ abstract class DreameFeature extends LitElement {
     if (!this.hass || !this.entityId) return false;
     if (changed.size !== 1 || !changed.has("hass")) return true;
     const old = changed.get("hass") as HomeAssistant | undefined;
-    if (!old || old.entities !== this.hass.entities || old.locale !== this.hass.locale || old.language !== this.hass.language) return true;
+    if (!old || displayChanged(old, this.hass)) return true;
     const r = this.res;
     return [r.vacuum, ...r.all].some((id) => !!id && old.states[id] !== this.hass!.states[id]);
   }

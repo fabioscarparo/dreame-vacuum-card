@@ -1,10 +1,11 @@
 // Unit tests for entity helpers: reading the robot's floor (map) from the vacuum,
 // which the card and the rooms feature use to forget a pick made on another floor,
-// and finding the integration's version for the debug info.
+// finding the integration's version for the debug info, and telling when entities must
+// be shown again although no state changed.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { floorOf, integrationVersion, resolve } from "../src/entities";
+import { displayChanged, floorOf, integrationVersion, resolve } from "../src/entities";
 import type { HassEntity, HomeAssistant } from "../src/types";
 
 const vacuum = (attributes: Record<string, unknown>): HassEntity => ({
@@ -126,4 +127,19 @@ test("resolve prefers a live unavailable entity over a restored unavailable one"
   });
   const res = resolve(hass, { type: "custom:dreame-card", device_id: "device-1" });
   assert.equal(res.global.get("sensor.status"), "sensor.robot_status_2");
+});
+
+test("entities are shown again when the formatter arrives with the translations, not on every hass", () => {
+  const hass = {
+    states: {},
+    entities: {},
+    devices: {},
+    language: "it",
+    locale: { language: "it" },
+    formatEntityState: () => "charging_completed",
+  } as unknown as HomeAssistant;
+  assert.equal(displayChanged(hass, { ...hass, states: {} }), false);
+  assert.equal(displayChanged(hass, { ...hass, formatEntityState: () => "Ricarica completata" }), true);
+  assert.equal(displayChanged(hass, { ...hass, language: "en" }), true);
+  assert.equal(displayChanged(hass, { ...hass, entities: {} }), true);
 });

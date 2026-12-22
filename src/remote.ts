@@ -59,8 +59,13 @@ export class RemoteController {
     tick();
   }
 
+  /**
+   * Ends the repeat; `sendStop` adds a move of zero. Does nothing when already stopped:
+   * letting go fires pointerup and then lostpointercapture, and the second one must not
+   * drop the stop command still waiting for the last move.
+   */
   stop(sendStop: boolean) {
-    const wasActive = this.active;
+    if (!this.active) return;
     const generation = ++this.generation;
     this.active = false;
     if (this.timer !== undefined) {
@@ -69,7 +74,7 @@ export class RemoteController {
     }
     this.queued = undefined;
 
-    if (sendStop && wasActive) this.dispatch({ rotation: 0, velocity: 0 }, generation);
+    if (sendStop) this.dispatch({ rotation: 0, velocity: 0 }, generation);
   }
 
   private dispatch(move: RemoteMove, generation: number) {

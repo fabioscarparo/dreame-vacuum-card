@@ -463,11 +463,21 @@ export function historyRunsFromAttributes(attributes: Record<string, unknown>): 
     .map(([key, v]) => ({ key, ...(v as Record<string, any>) }) as HistoryRun);
 }
 
+/**
+ * Map picture of a cleaning run, from the map camera's `cleaning_history_picture` (label ->
+ * URL). Matched by the run's start time, which the URL carries as `v`, not by position: runs
+ * started in the same minute share one entry in the history sensor but keep one picture each.
+ */
+export function runPicture(pictures: Record<string, string>, timestamp: unknown): string | undefined {
+  const start = Math.trunc(Number(timestamp));
+  return Object.values(pictures).find((url) => Number(/[?&]v=(\d+)/.exec(url)?.[1]) === start);
+}
+
 /** Totals, recent cleanings with their maps, and obstacle photos. */
 export function historySheet(host: SheetHost) {
   const hist = host.st(host.eid("sensor.cleaning_history"));
   const runs = hist ? historyRunsFromAttributes(hist.attributes) : [];
-  const pictures = Object.values((host.mapCamera?.attributes.cleaning_history_picture ?? {}) as Record<string, string>);
+  const pictures = (host.mapCamera?.attributes.cleaning_history_picture ?? {}) as Record<string, string>;
   const obstacles = Object.entries((host.mapCamera?.attributes.obstacles ?? {}) as Record<string, any>);
   const obstaclePics = Object.entries((host.mapCamera?.attributes.obstacle_picture ?? {}) as Record<string, string>);
   const picFor = (id: string) => obstaclePics.find(([label]) => label.split(":")[0] === id)?.[1];
@@ -477,10 +487,10 @@ export function historySheet(host: SheetHost) {
       <h3 class="group-title">${host.t("group.runs")}</h3>
       ${runs.length
         ? html`<div class="runs">
-            ${runs.map((r, i) => {
+            ${runs.map((r) => {
               const key = `run-${r.key}`;
               const open = host.expanded.has(key);
-              const pic = pictures[i];
+              const pic = runPicture(pictures, r.timestamp);
               return html`<div class="run">
                 <div class="run-head">
                   <ha-icon class="run-icon ${r.completed ? "ok" : "ko"}" icon=${r.completed ? "mdi:check-circle-outline" : "mdi:alert-circle-outline"}
