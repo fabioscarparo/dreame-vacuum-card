@@ -2,7 +2,7 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
-## [Unreleased]
+## [0.1.11] - 2026-12-22
 
 ### Features
 - **Water volume**: robots without a self-wash base, such as the D9 Max, now have their water volume in the quick settings, the Cleaning sheet, the room settings and the setting tile feature. Thanks to @grkpi (#2).
@@ -126,7 +126,7 @@ First release of **Dreame Vacuum Card**, a native-style Home Assistant dashboard
 - `Tasshack/dreame-vacuum` integration
 - Enable `camera.<name>_map_data` (*Current map data*) for the interactive vector map
 
-[Unreleased]: https://github.com/fabioscarparo/dreame-vacuum-card/compare/v0.1.10...HEAD
+[0.1.11]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.11
 [0.1.10]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.10
 [0.1.9]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.9
 [0.1.8]: https://github.com/fabioscarparo/dreame-vacuum-card/releases/tag/v0.1.8
