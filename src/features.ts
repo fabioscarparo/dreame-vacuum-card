@@ -29,7 +29,7 @@ export const FEATURE_STATION_EDITOR = "dreame-card-station-feature-editor";
 
 /** Settings the setting feature can show: select keys without the domain. */
 export const SETTING_KEYS = [
-  "cleaning_mode", "suction_level", "cleangenius", "cleaning_route", "mop_pad_humidity", "mop_pressure",
+  "cleaning_mode", "suction_level", "cleangenius", "cleaning_route", "water_volume", "mop_pad_humidity", "mop_pressure",
   "water_temperature", "washing_mode", "drying_time", "auto_empty_mode", "self_clean_frequency", "carpet_cleaning",
   "selected_map",
 ];

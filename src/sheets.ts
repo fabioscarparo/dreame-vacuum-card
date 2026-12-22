@@ -68,6 +68,7 @@ export const QUICK = [
   "select.cleangenius_mode",
   "select.suction_level",
   "number.wetness_level",
+  "select.water_volume",
   "select.mop_pad_humidity",
   "select.mop_pressure",
   "select.cleaning_route",
@@ -76,7 +77,7 @@ export const QUICK = [
 const CLEANING_GROUPS: Group[] = [
   ["group.mode", ["select.cleangenius", "select.cleangenius_mode", "select.cleaning_mode", "switch.customized_cleaning"]],
   ["group.suction", ["select.suction_level", "switch.max_suction_power", "switch.large_particles_boost"]],
-  ["group.mopping", ["number.wetness_level", "select.mop_pad_humidity", "select.mop_pressure", "switch.mopping_with_detergent", "switch.mop_extend", "select.mop_extend_frequency", "switch.side_reach", "switch.floor_direction_cleaning"]],
+  ["group.mopping", ["number.wetness_level", "select.water_volume", "select.mop_pad_humidity", "select.mop_pressure", "switch.mopping_with_detergent", "switch.mop_extend", "select.mop_extend_frequency", "switch.side_reach", "switch.floor_direction_cleaning"]],
   ["group.route", ["select.cleaning_route", "select.auto_recleaning", "select.low_lying_area_frequency", "switch.dynamic_obstacle_cleaning"]],
   ["group.carpets", ["select.carpet_cleaning", "switch.carpet_boost", "switch.intensive_carpet_cleaning", "switch.clean_carpets_first", "switch.lift_chassis_on_carpet", "switch.side_brush_carpet_rotate"]],
 ];
@@ -139,7 +140,7 @@ const TOTALS = ["sensor.total_cleaned_area", "sensor.total_cleaning_time", "sens
 
 /** Per-room entities always shown, and the ones that need per-room settings turned on. */
 const ROOM_ALWAYS = ["select.order", "select.name", "select.visibility", "select.floor_material", "select.floor_material_direction"];
-const ROOM_CUSTOM = ["select.cleaning_mode", "select.suction_level", "number.wetness_level", "select.mop_pad_humidity", "select.mop_pressure", "select.cleaning_times", "select.cleaning_route"];
+const ROOM_CUSTOM = ["select.cleaning_mode", "select.suction_level", "number.wetness_level", "select.water_volume", "select.mop_pad_humidity", "select.mop_pressure", "select.cleaning_times", "select.cleaning_route"];
 
 /** Keys shown by the card outside the sheets (header, chips, alerts). */
 export const CARD_KEYS = [
