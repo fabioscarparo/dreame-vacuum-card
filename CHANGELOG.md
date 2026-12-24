@@ -2,6 +2,13 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [Unreleased]
+
+### Fixes
+- **Double tap on the map**: it zoomed in, but also counted as two taps on the room. In "Whole home" the card was left in "Rooms" with nothing selected and Start disabled. Now it only zooms, and the mode, rooms and point stay as they were.
+- **Page behind a sheet**: with a sheet open, the wheel over its header or outside it scrolled the dashboard behind. The page now stays still, as with Home Assistant's own dialogs. A sheet left open when the card leaves the page is closed.
+- **Detected carpets**: the map only showed the carpets added by hand. It now also shows the ones the robot detected, except those you told it to ignore.
+
 ## [0.1.11] - 2026-12-22
 
 ### Features

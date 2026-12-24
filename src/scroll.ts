@@ -6,6 +6,8 @@
 //     than DRAG_SLOP stays a click on the chip under it, a longer move scrolls
 //     and the click that follows it is swallowed.
 // Touch and trackpads already scroll them natively.
+//
+// Also keeps the page still while a sheet is open, as Home Assistant does with its dialogs.
 
 /** Mouse travel (px) before a press on a strip becomes a drag. */
 const DRAG_SLOP = 5;
@@ -79,4 +81,25 @@ export function onStripPointerUp(e: PointerEvent) {
   };
   el.addEventListener("click", swallow, { capture: true, once: true });
   window.setTimeout(() => el.removeEventListener("click", swallow, { capture: true }), 0);
+}
+
+/** Cards that need the page still, and the page's own styles to put back after the last one. */
+const pageLocks = new Set<object>();
+let pageStyles = { overflow: "", scrollbarGutter: "" };
+
+/** Stops the page from scrolling until `owner`, and any other owner, calls unlockPage. */
+export function lockPage(owner: object) {
+  if (!pageLocks.size) {
+    const root = document.documentElement;
+    pageStyles = { overflow: root.style.overflow, scrollbarGutter: root.style.scrollbarGutter };
+    // Keeps the room of a visible scrollbar, or the page would shift sideways
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+    root.style.overflow = "hidden";
+  }
+  pageLocks.add(owner);
+}
+
+/** Lets the page scroll again; does nothing when `owner` holds no lock. */
+export function unlockPage(owner: object) {
+  if (pageLocks.delete(owner) && !pageLocks.size) Object.assign(document.documentElement.style, pageStyles);
 }

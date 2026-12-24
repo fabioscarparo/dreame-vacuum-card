@@ -4,11 +4,12 @@
 // with HTML overlays for room labels, the picked point and the zone buttons
 // (delete, resize). Handles taps, zone drawing, moving (drag inside a zone) and
 // resizing (drag the corner handle, or arrow keys on it), pan (drag), zoom
-// (pinch, Ctrl + wheel, double click, buttons) and reports what the user
+// (pinch, Ctrl + wheel, double tap, buttons) and reports what the user
 // picked with events:
 //   room-tap   { id }          a room was tapped
 //   zones-change { zones }     the drawn zones changed (mm)
 //   point-change { point }     a point was picked (mm)
+//   tap-undo                   the last tap was the first half of a double tap
 //   obstacle-tap { id, anchor, keyboard }  an obstacle marker was tapped
 // Furniture and carpets (from the map camera) are drawn on vector maps; image
 // maps already show them.
@@ -28,6 +29,9 @@ export const roomColor = (id: number) => `var(--${PALETTE[(Math.abs(id) - 1 + PA
 
 const MAX_ZOOM = 8;
 const TAP_SLOP = 6;
+/** Two taps make a double tap within this time (ms) and distance (px). */
+const DOUBLE_TAP_MS = 400;
+const DOUBLE_TAP_SLOP = 24;
 export const MAX_ZONES = 5;
 /** Smallest zone side, in mm. */
 const MIN_ZONE = 200;
@@ -48,6 +52,18 @@ type Gesture = {
   /** Resize: the corner that stays still (mm). */
   fixed?: Point;
 };
+
+/** A tap on the map: when (event time, ms), where (px), and whether it picked something. */
+export interface Tap {
+  at: number;
+  pos: Vec;
+  picked: boolean;
+}
+
+/** True when a tap at `pos` completes a double tap started by `last`. */
+export function isDoubleTap(last: Tap | undefined, at: number, pos: Vec): boolean {
+  return !!last && at - last.at <= DOUBLE_TAP_MS && Math.hypot(pos[0] - last.pos[0], pos[1] - last.pos[1]) <= DOUBLE_TAP_SLOP;
+}
 
 /** Keeps only characters valid in an mdi icon name. */
 const escapeAttr = (s: string) => s.replace(/[^a-z0-9:_-]/gi, "");
@@ -102,6 +118,7 @@ export class DreameCardMap extends LitElement {
   private _ro?: ResizeObserver;
   private _pointers = new Map<number, Vec>();
   private _gesture?: Gesture;
+  private _lastTap?: Tap;
   private _fitted?: string;
 
   constructor() {
@@ -400,8 +417,25 @@ export class DreameCardMap extends LitElement {
       }
       return;
     }
-    if (!g.moved) this._tap(g.start);
+    if (g.moved) this._lastTap = undefined;
+    else this._onTap(g.start, ev.timeStamp);
   };
+
+  /**
+   * A single tap picks at once, without waiting for a second one. When the second one comes,
+   * the pick is taken back and the map zooms in. Zones are drawn by dragging: no taps there.
+   */
+  private _onTap(pos: Vec, at: number) {
+    if (this.mode === "zone") return;
+    const last = this._lastTap;
+    if (!isDoubleTap(last, at, pos)) {
+      this._lastTap = { at, pos, picked: this._pick(pos) };
+      return;
+    }
+    this._lastTap = undefined;
+    if (last!.picked) this._emit("tap-undo", undefined);
+    this._setView(zoomAt(this._view!, this._size[0], 2, pos, ...this._limits()));
+  }
 
   /** Plain wheel scrolls the dashboard; trackpad pinch (ctrlKey) or Ctrl/Cmd + wheel zooms the map. */
   private _onWheel = (ev: WheelEvent) => {
@@ -411,23 +445,18 @@ export class DreameCardMap extends LitElement {
     this._setView(zoomAt(this._view, this._size[0], factor, this._local(ev), ...this._limits()));
   };
 
-  /** Double click zooms in, except while drawing zones. */
-  private _onDblClick = (ev: MouseEvent) => {
-    if (!this._view || this.mode === "zone") return;
-    this._setView(zoomAt(this._view, this._size[0], 2, this._local(ev as PointerEvent), ...this._limits()));
-  };
-
-  /** A tap picks a point (spot, go to) or a room (other modes). */
-  private _tap(screen: Vec) {
+  /** Picks a point (spot, go to) or a room (other modes); false when there is nothing to pick. */
+  private _pick(screen: Vec): boolean {
     const model = this.model!;
     const c = this._toContent(screen);
     if (this.mode === "spot" || this.mode === "goto") {
       this._emit("point-change", { point: contentToMm(model, c[0], c[1]) });
-      return;
+      return true;
     }
-    if (this.mode === "zone") return;
     const id = roomAt(model, c[0], c[1]);
-    if (id !== undefined && !this.rooms.find((r) => r.id === id)?.hidden) this._emit("room-tap", { id });
+    if (id === undefined || this.rooms.find((r) => r.id === id)?.hidden) return false;
+    this._emit("room-tap", { id });
+    return true;
   }
 
   /** Dispatches a composed event to the card. */
@@ -755,7 +784,6 @@ export class DreameCardMap extends LitElement {
         preserveAspectRatio="xMidYMid meet"
         @pointerdown=${this._onDown}
         @wheel=${this._onWheel}
-        @dblclick=${this._onDblClick}
         aria-hidden="true"
       >
         <g transform="rotate(${rot})">${model.kind === "vector" ? this._vector(model) : this._image(model)}${this._overlays(model)}</g>

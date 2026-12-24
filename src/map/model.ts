@@ -479,12 +479,36 @@ export function readFurniture(attrs: Record<string, any> | undefined): Furniture
     .filter((f: Furniture) => [f.x, f.y, f.w, f.h].every(Number.isFinite) && f.w > 0 && f.h > 0);
 }
 
-/** Carpets from the map camera's `carpets` attribute, as polygons [x0, y0, ..., x3, y3] in mm. */
-export function readCarpets(attrs: Record<string, any> | undefined): number[][] {
-  const list = Array.isArray(attrs?.carpets) ? attrs!.carpets : [];
+/** Rounding allowed when a detected carpet is compared with an ignored one: a map pixel, in mm. */
+const CARPET_SLOP = 50;
+
+/** A list of areas from the map camera, as polygons [x0, y0, ..., x3, y3] in mm. */
+function readAreas(value: unknown): number[][] {
+  const list = Array.isArray(value) ? value : [];
   return list
     .map((c: any) => [c.x0, c.y0, c.x1, c.y1, c.x2, c.y2, c.x3, c.y3].map(num))
     .filter((p: number[]) => p.every(Number.isFinite));
+}
+
+/** Bounding rectangle of a polygon [x0, y0, x1, y1, ...]. */
+function boundsOf(p: number[]): Zone {
+  const xs = p.filter((_, i) => i % 2 === 0);
+  const ys = p.filter((_, i) => i % 2 === 1);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+/**
+ * Carpets from the map camera, as polygons [x0, y0, ..., x3, y3] in mm: the ones added by hand
+ * (`carpets`) and the ones the robot found (`detected_carpets`), without those the user told it
+ * to ignore (`deleted_carpets`).
+ */
+export function readCarpets(attrs: Record<string, any> | undefined): number[][] {
+  const ignored = readAreas(attrs?.deleted_carpets).map(boundsOf);
+  const detected = readAreas(attrs?.detected_carpets).filter((p) => {
+    const [x0, y0, x1, y1] = boundsOf(p);
+    return !ignored.some((z) => x0 >= z[0] - CARPET_SLOP && y0 >= z[1] - CARPET_SLOP && x1 <= z[2] + CARPET_SLOP && y1 <= z[3] + CARPET_SLOP);
+  });
+  return [...readAreas(attrs?.carpets), ...detected];
 }
 
 /** Obstacles from the map camera's `obstacles`, each with its photo from `obstacle_picture` ("<id>: ..." -> URL). */

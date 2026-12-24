@@ -28,7 +28,7 @@ import { numberInput, onKey, selectPill } from "./controls";
 import { HAS_POPOVER, Popover } from "./popover";
 import { REMOTE_MOVES, RemoteController, type RemoteDir } from "./remote";
 import { buildDebugInfo, downloadJson } from "./debug";
-import { onStripPointerDown, onStripPointerMove, onStripPointerUp, onStripScroll, updateFade, wheelToHorizontal } from "./scroll";
+import { lockPage, onStripPointerDown, onStripPointerMove, onStripPointerUp, onStripScroll, unlockPage, updateFade, wheelToHorizontal } from "./scroll";
 import { CONSUMABLES, consumablePart, maintenancePart, partText, uniqueParts } from "./consumables";
 import {
   QUICK,
@@ -120,6 +120,8 @@ export class DreameCard extends LitElement implements SheetHost {
   private _selected: number[] = [];
   private _zones: Zone[] = [];
   private _point?: Point;
+  /** Mode and targets before the last tap on the map, to take it back if it starts a double tap. */
+  private _beforeTap?: { mode: Mode; selected: number[]; point?: Point };
   /** The floor the selection was made on (see floorOf). */
   private _floor?: string;
   private _repeats = 1;
@@ -184,6 +186,7 @@ export class DreameCard extends LitElement implements SheetHost {
     this._selected = [];
     this._zones = [];
     this._point = undefined;
+    this._beforeTap = undefined;
     this._floor = undefined;
     this._repeats = 1;
     this._pending.clear();
@@ -267,6 +270,9 @@ export class DreameCard extends LitElement implements SheetHost {
   disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this._onVisibility);
+    // Out of the page the sheet would lose its place on top: close it
+    if (this._sheet) this._closeSheet();
+    unlockPage(this);
     this._remoteHalt(true);
     this._loader.dispose();
     this._imageLoading = undefined;
@@ -598,11 +604,30 @@ export class DreameCard extends LitElement implements SheetHost {
     this.requestUpdate();
   }
 
+  /** Room or point tapped on the map: remembers what was picked before it. */
+  private _onMapTap(pick: () => void) {
+    this._beforeTap = { mode: this._mode, selected: this._selected, point: this._point };
+    pick();
+    this.requestUpdate();
+  }
+
+  /** The last tap on the map was half of a double tap (zoom): puts mode and targets back. */
+  private _undoMapTap() {
+    if (!this._beforeTap) return;
+    const { mode, selected, point } = this._beforeTap;
+    this._beforeTap = undefined;
+    this._mode = mode;
+    this._selected = selected;
+    this._point = point;
+    this.requestUpdate();
+  }
+
   /** Forgets picked rooms, zones and point. */
   private _clearSelection() {
     this._selected = [];
     this._zones = [];
     this._point = undefined;
+    this._beforeTap = undefined;
     this.requestUpdate();
   }
 
@@ -924,9 +949,10 @@ export class DreameCard extends LitElement implements SheetHost {
               deleteZone: this.t("map.delete_zone"),
               editZone: this.t("map.edit_zone"),
             }}
-            @room-tap=${(e: CustomEvent) => this._toggleRoom(e.detail.id)}
+            @room-tap=${(e: CustomEvent) => this._onMapTap(() => this._toggleRoom(e.detail.id))}
             @zones-change=${(e: CustomEvent) => { this._zones = e.detail.zones; this.requestUpdate(); }}
-            @point-change=${(e: CustomEvent) => { this._point = e.detail.point; this.requestUpdate(); }}
+            @point-change=${(e: CustomEvent) => this._onMapTap(() => (this._point = e.detail.point))}
+            @tap-undo=${() => this._undoMapTap()}
           ></dreame-card-map>
           ${this._targetTools("map-tools")}
           ${strip !== nothing ? strip : hint ? html`<div class="map-hint">${hint}</div>` : nothing}
@@ -1236,6 +1262,8 @@ export class DreameCard extends LitElement implements SheetHost {
       if (this._sheet && !dialog.open) dialog.showModal();
       else if (!this._sheet && dialog.open) dialog.close();
     }
+    if (dialog?.open) lockPage(this);
+    else unlockPage(this);
   }
 
   /** Option list of the open select, styled like Home Assistant's menus. */

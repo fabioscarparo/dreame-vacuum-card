@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { affineFromCalibration, buildVectorMap, contentToMm, decodeMapPng, mmToContent, pathSvgD, roomAt, zoneAt, zoneFromContent, zoneFromCorners } from "../src/map/model";
+import { affineFromCalibration, buildVectorMap, contentToMm, decodeMapPng, mmToContent, pathSvgD, readCarpets, roomAt, zoneAt, zoneFromContent, zoneFromCorners } from "../src/map/model";
 import { fitView, rotate, toScreen, toWorld, zoomAt } from "../src/map/viewport";
 
 const vector = buildVectorMap({ pixelSize: 5, layers: [], entities: [], metaData: { rotation: 270 } });
@@ -102,6 +102,23 @@ test("empty and single-point path entries are dropped so SVG path data stays val
   // Even if raw degenerate entries reach pathSvgD directly, it never emits "ML" or trailing "L"
   assert.equal(pathSvgD([[], [1, 2], [10, 20, 30, 40]]), "M10 20L30 40");
   assert.equal(pathSvgD([[], [1, 2]]), "");
+});
+
+const area = (x0: number, y0: number, x1: number, y1: number) => ({ x0, y0, x1, y1: y0, x2: x1, y2: y1, x3: x0, y3: y1, angle: null });
+
+test("carpets include the detected ones, without those the user ignored", () => {
+  const added = area(0, 0, 1000, 500);
+  const detected = area(2000, 0, 3000, 800);
+  const ignored = area(-3000, 0, -2000, 800);
+  const rect = (a: ReturnType<typeof area>) => [a.x0, a.y0, a.x1, a.y1, a.x2, a.y2, a.x3, a.y3];
+  assert.deepEqual(readCarpets({ carpets: [added] }), [rect(added)]);
+  // The ignored copy comes back slightly rounded
+  const attrs = { carpets: [added], detected_carpets: [detected, ignored], deleted_carpets: [area(-2990, 10, -2010, 790)] };
+  assert.deepEqual(readCarpets(attrs), [rect(added), rect(detected)]);
+  // An ignored area that only touches a carpet doesn't hide it
+  assert.deepEqual(readCarpets({ detected_carpets: [detected], deleted_carpets: [area(2900, 0, 4000, 800)] }), [rect(detected)]);
+  assert.deepEqual(readCarpets(undefined), []);
+  assert.deepEqual(readCarpets({ detected_carpets: null, carpets: "x" }), []);
 });
 
 // ------------------------------------------------------------ real export (local only)

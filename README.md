@@ -299,7 +299,7 @@ npm run check    # Typecheck (tsc), unit tests (node --test), and production bui
 | `src/map/map-view.ts` | `<dreame-card-map>` interactive SVG renderer, HTML overlays, and pointer/keyboard gestures. |
 | `src/map/loader.ts` | Serialized, throttled map fetcher with last-good-frame retention. |
 | `src/popover.ts` | Popover API option menus and obstacle detail panels. |
-| `src/scroll.ts` | Horizontal chip strips with edge fades, drag-scroll, and wheel-to-horizontal support. |
+| `src/scroll.ts` | Horizontal chip strips with edge fades, drag-scroll, and wheel-to-horizontal support; page scroll lock while a sheet is open. |
 | `src/features.ts` | Tile card features (`rooms`, `setting`, `station`) and the editors of the setting and station features. |
 | `src/editor.ts` | Visual card editor built on Home Assistant's `<ha-form>`. |
 | `src/debug.ts`, `src/redact.ts` | Diagnostic snapshot builder and client-side PII/secret redaction. |
