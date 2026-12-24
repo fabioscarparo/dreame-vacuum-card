@@ -2,7 +2,7 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
-## [Unreleased]
+## [0.1.12] - 2026-12-24
 
 ### Features
 - **Wide layout**: on landscape tablets and wide dashboards (900 px and above), the entire card fits on one screen. Header, status, and menu share the top row, the map spans the full width, modes sit alongside the action buttons, and quick settings line up in one row instead of pushing the start button below the fold. Phones and standard columns keep the vertical layout.
