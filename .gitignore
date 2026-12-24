@@ -26,3 +26,7 @@ images/cards/*
 !images/cards/offline-light.svg
 !images/cards/floor-dark.svg
 !images/cards/floor-light.svg
+!images/cards/kiosk-dark.svg
+!images/cards/kiosk-light.svg
+!images/cards/kiosk_cleaning-dark.svg
+!images/cards/kiosk_cleaning-light.svg

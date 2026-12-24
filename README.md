@@ -84,7 +84,7 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 </table>
 
 <details>
-  <summary><strong>More views: Spot &amp; Go-to, Quick settings menu, Remote control, Offline state, and Floor switcher</strong></summary>
+  <summary><strong>More views: Spot &amp; Go-to, Quick settings menu, Remote control, Offline state, Floor switcher, and Tablet view (cleaning)</strong></summary>
   <br>
   <table>
     <tr>
@@ -128,8 +128,26 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
         <br><sub><strong>Floor switcher</strong></sub>
       </td>
     </tr>
+    <tr>
+      <td align="center" valign="top" colspan="2">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/kiosk_cleaning-dark.svg">
+          <img alt="The card full screen on a landscape tablet while the robot cleans" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/kiosk_cleaning-light.svg" width="760">
+        </picture>
+        <br><sub><strong>Tablet view (cleaning)</strong></sub>
+      </td>
+    </tr>
   </table>
 </details>
+
+### Tablets, Wide Dashboards & Kiosk
+- **Wide layout**: starting at 900 px, the card places the header, status, and menu in a single top row, keeps the map at full width, and aligns modes next to the action buttons above one row of quick settings so everything fits on screen without scrolling. Narrower cards keep the vertical column layout.
+- **Full-screen panel view**: when placed as the sole card of a *Panel (single card)* view on wide screens, it fills the viewport height and gives the map all remaining vertical space. Because the card measures the available height dynamically, it also adapts cleanly when kiosk mode hides Home Assistant's header, with no extra configuration required.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/kiosk-dark.svg">
+  <img alt="The card full screen on a landscape tablet: header, status, and menu in one row, the map at full width, and modes, actions, and quick settings below it" src="https://raw.githubusercontent.com/fabioscarparo/dreame-vacuum-card/main/images/cards/kiosk-light.svg">
+</picture>
 
 ### Built for Home Assistant
 - **Native design language**: inherits Home Assistant light, dark, and custom themes, uses `<ha-form>` for the visual editor, and adapts cleanly from narrow mobile columns to wide desktop dashboards.
@@ -162,7 +180,7 @@ If you added this repository as a custom repository before, you can keep it: the
 
 1. Copy [`dist/dreame-vacuum-card.js`](https://github.com/fabioscarparo/dreame-vacuum-card/blob/main/dist/dreame-vacuum-card.js) to `/config/www/dreame-vacuum-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**:
-   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.2`
+   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.12`
    - **Resource type**: **JavaScript module**
 3. Increment `?v=` after each update to bust browser caches.
 
@@ -299,6 +317,7 @@ npm run check    # Typecheck (tsc), unit tests (node --test), and production bui
 | `src/map/map-view.ts` | `<dreame-card-map>` interactive SVG renderer, HTML overlays, and pointer/keyboard gestures. |
 | `src/map/loader.ts` | Serialized, throttled map fetcher with last-good-frame retention. |
 | `src/popover.ts` | Popover API option menus and obstacle detail panels. |
+| `src/remote.ts` | Serialized hold-to-drive remote-control controller preventing overlapping or dropped stop commands. |
 | `src/scroll.ts` | Horizontal chip strips with edge fades, drag-scroll, and wheel-to-horizontal support; page scroll lock while a sheet is open. |
 | `src/features.ts` | Tile card features (`rooms`, `setting`, `station`) and the editors of the setting and station features. |
 | `src/editor.ts` | Visual card editor built on Home Assistant's `<ha-form>`. |

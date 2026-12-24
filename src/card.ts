@@ -98,6 +98,10 @@ interface Alert {
 
 export class DreameCard extends LitElement implements SheetHost {
   static styles = [cardStyles, menuStyles];
+  static properties = { layout: { reflect: true } };
+
+  /** Set by Home Assistant to where the card is: "panel" when it is the only one of the page. */
+  declare layout?: string;
 
   /** The visual editor. */
   static getConfigElement() {
@@ -252,6 +256,7 @@ export class DreameCard extends LitElement implements SheetHost {
   connectedCallback() {
     super.connectedCallback();
     document.addEventListener("visibilitychange", this._onVisibility);
+    window.addEventListener("resize", this._measureScreen);
     this._syncMap();
   }
 
@@ -270,6 +275,7 @@ export class DreameCard extends LitElement implements SheetHost {
   disconnectedCallback() {
     super.disconnectedCallback();
     document.removeEventListener("visibilitychange", this._onVisibility);
+    window.removeEventListener("resize", this._measureScreen);
     // Out of the page the sheet would lose its place on top: close it
     if (this._sheet) this._closeSheet();
     unlockPage(this);
@@ -284,6 +290,16 @@ export class DreameCard extends LitElement implements SheetHost {
       this._pendingExpiryTimer = undefined;
     }
   }
+
+  /**
+   * In a panel view, the height from the card's top to the bottom of the window, for the wide
+   * layout (see styles.ts). Measured, because the header above can be hidden (kiosk mode).
+   */
+  private _measureScreen = () => {
+    if (this.layout !== "panel") return;
+    const height = Math.round(window.innerHeight - this.getBoundingClientRect().top - window.scrollY);
+    this.style.setProperty("--screen-height", `${height}px`);
+  };
 
   /** Masonry height in rows of about 50 px. */
   getCardSize() {
@@ -746,14 +762,16 @@ export class DreameCard extends LitElement implements SheetHost {
     }
     return html`<ha-card>
       <div class="card">
-        ${this._hidden("header") ? nothing : this._header()}
-        ${this._hidden("alerts") ? nothing : this._alerts()}
-        ${this._hidden("status") ? nothing : this._status()}
-        ${this._hidden("map") ? nothing : this._map()}
-        ${this._hidden("modes") ? nothing : this._modesBar()}
-        ${this._hidden("quick") ? nothing : this._quick()}
-        ${this._hidden("actions") ? nothing : this._actions()}
-        ${this._hidden("menu") ? nothing : this._menu()}
+        <div class="layout">
+          ${this._hidden("header") ? nothing : this._header()}
+          ${this._hidden("alerts") ? nothing : this._alerts()}
+          ${this._hidden("status") ? nothing : this._status()}
+          ${this._hidden("map") ? nothing : this._map()}
+          ${this._hidden("modes") ? nothing : this._modesBar()}
+          ${this._hidden("quick") ? nothing : this._quick()}
+          ${this._hidden("actions") ? nothing : this._actions()}
+          ${this._hidden("menu") ? nothing : this._menu()}
+        </div>
       </div>
       ${this._sheet ? nothing : this._selectMenu()}
       ${this._sheet ? nothing : this._obstaclePanel()}
@@ -898,7 +916,7 @@ export class DreameCard extends LitElement implements SheetHost {
         chip("sensor.cleaned_area", "mdi:history", [this.fmt(area), hasValue(time) ? this.fmt(time) : ""].filter(Boolean).join(" · "), this.t("status.last_run"));
       }
     }
-    return chips.length ? html`<div class="chips">${chips}</div>` : nothing;
+    return chips.length ? html`<div class="chips status">${chips}</div>` : nothing;
   }
 
   /**
@@ -968,7 +986,7 @@ export class DreameCard extends LitElement implements SheetHost {
           ${!loading && !this.eid("camera.map_data") ? html`<span>${this.t("map.static_hint")}</span>` : nothing}
         </div></div>`
       : nothing;
-    return html`${placeholder}${this._roomChips("chips")}`;
+    return html`${placeholder}${this._roomChips("chips rooms")}`;
   }
 
   /**
@@ -1155,7 +1173,7 @@ export class DreameCard extends LitElement implements SheetHost {
           <ha-icon icon=${MODE_ICONS[m]}></ha-icon><span>${this.t(`mode.${m}` as StringKey)}</span>
         </button>`)}
       </div>
-      ${this._model() ? nothing : this._targetTools("chips")}`;
+      ${this._model() ? nothing : this._targetTools("chips tools")}`;
   }
 
   /** The cleaning settings in use right now, as compact pills. */
@@ -1254,6 +1272,7 @@ export class DreameCard extends LitElement implements SheetHost {
 
   /** Opens or closes the native dialog to match the selected sheet; keeps the current room in view. Popovers place themselves. */
   protected updated() {
+    this._measureScreen();
     this._scrollStripToCurrent();
     this._onSheetSwitched();
     this.renderRoot.querySelectorAll(".map-rooms").forEach(updateFade);

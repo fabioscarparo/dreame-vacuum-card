@@ -4,10 +4,15 @@ Every release of Dreame Card, newest first. Each one is also published as a [Git
 
 ## [Unreleased]
 
+### Features
+- **Wide layout**: on landscape tablets and wide dashboards (900 px and above), the entire card fits on one screen. Header, status, and menu share the top row, the map spans the full width, modes sit alongside the action buttons, and quick settings line up in one row instead of pushing the start button below the fold. Phones and standard columns keep the vertical layout.
+- **Full-screen panel view**: when used as the only card in a panel view on wide screens, the card fills the available height and gives the map the remaining space, even when kiosk mode hides Home Assistant's header.
+
 ### Fixes
-- **Double tap on the map**: it zoomed in, but also counted as two taps on the room. In "Whole home" the card was left in "Rooms" with nothing selected and Start disabled. Now it only zooms, and the mode, rooms and point stay as they were.
-- **Page behind a sheet**: with a sheet open, the wheel over its header or outside it scrolled the dashboard behind. The page now stays still, as with Home Assistant's own dialogs. A sheet left open when the card leaves the page is closed.
-- **Detected carpets**: the map only showed the carpets added by hand. It now also shows the ones the robot detected, except those you told it to ignore.
+- **Map after resize**: when the card changed size, such as rotating a tablet, the map could remain clipped at the top. It now refits automatically unless you are zoomed in.
+- **Double tap on the map**: double-tapping zoomed in, but also registered as two room taps. In "Whole home" mode this left the card in "Rooms" with nothing selected and Start disabled. Double-tapping now only zooms, leaving the mode, room selection, and point untouched.
+- **Page scroll behind a sheet**: scrolling with the wheel over a sheet's header or backdrop could scroll the dashboard behind it. The page now stays locked like Home Assistant's own dialogs, and any open sheet closes when the card leaves the page.
+- **Detected carpets**: the map previously showed only manually added carpets. It now also displays carpets detected by the robot, excluding those marked as ignored.
 
 ## [0.1.11] - 2026-12-22
 

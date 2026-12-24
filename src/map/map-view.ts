@@ -148,10 +148,11 @@ export class DreameCardMap extends LitElement {
     this._ro = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       if (width === this._size[0] && height === this._size[1]) return;
-      const first = !(this._size[0] > 0);
+      // A zoomed view keeps its place; the whole map stays whole (a rotated tablet, a new layout)
+      const zoomed = this._size[0] > 0 && this.zoomed;
       this._size = [width, height];
-      if (this._view && !first) this._view = resizeView(this._view, width, height);
-      else this._fit();
+      if (zoomed) this._view = resizeView(this._view!, width, height);
+      if (!zoomed || !this.zoomed) this._fit();
     });
     this._ro.observe(this);
   }

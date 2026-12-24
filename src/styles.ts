@@ -4,8 +4,9 @@
 // the frontend's defaults as fallbacks, so the card follows light, dark and
 // custom themes. Tints are opacity layers (::before) or color-mix with
 // transparent, never mixes with white or black. Layout adapts with container
-// queries on the card, not with the viewport, except the dialog, which becomes
-// a bottom sheet on phones like Home Assistant's own dialogs.
+// queries on the card, not with the viewport, except the height of the map and
+// the dialog, which becomes a bottom sheet on phones like Home Assistant's own
+// dialogs.
 
 import { css } from "lit";
 
@@ -21,14 +22,16 @@ export const cardStyles = css`
     overflow: hidden;
   }
   .card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--ha-space-3, 12px);
     padding: 0 var(--ha-space-3, 12px) var(--ha-space-3, 12px);
     container-type: inline-size;
     font-family: var(--ha-font-family-body, Roboto, Noto, sans-serif);
     color: var(--primary-text-color);
     -webkit-font-smoothing: antialiased;
+  }
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ha-space-3, 12px);
   }
   button {
     font: inherit;
@@ -1683,6 +1686,104 @@ export const cardStyles = css`
     padding: 6px 8px;
     font-size: var(--ha-font-size-s, 12px);
     line-height: 16px;
+  }
+
+  /* ---------------------------------------------------------- wide cards (landscape tablets, wide dashboards)
+     Header, status and menu in one row, the map at full width, modes next to the actions and
+     the quick settings in one row: the whole card in one screen. Margins instead of a row gap,
+     so a missing part leaves no hole. */
+  @container (min-width: 900px) {
+    .layout {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto auto minmax(160px, max-content);
+      grid-auto-rows: auto;
+      align-content: start;
+      gap: 0 var(--ha-space-3, 12px);
+    }
+    .layout > * {
+      grid-column: 1 / -1;
+      margin-top: var(--ha-space-3, 12px);
+    }
+    .layout > .tile {
+      grid-area: 1 / 1 / auto / span 3;
+      margin-top: 0;
+    }
+    .layout > .status {
+      grid-area: 1 / 4 / auto / span 4;
+      align-self: center;
+      /* Next to the battery, at the distance between two badges; on the other side up to the menu */
+      margin-inline: calc(-1 * var(--ha-space-2, 8px)) calc(-1 * var(--ha-space-3, 12px));
+    }
+    .layout > .menu {
+      grid-area: 1 / 8 / auto / -1;
+      align-self: center;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .menu-item {
+      flex: 0 1 auto;
+      min-width: 48px;
+      /* Tighter on 10 inch tablets, where the longest names would be cut */
+      padding-inline: clamp(4px, calc(1cqw - 6px), 12px);
+    }
+    .menu-item .dot {
+      right: calc(50% - 16px);
+    }
+    .layout > .alerts {
+      grid-row: 2;
+      flex-flow: row wrap;
+    }
+    .alert {
+      flex: 1 1 300px;
+    }
+    .layout > .map-wrap {
+      grid-row: 3;
+    }
+    /* Leaves room for Home Assistant's header and for the rows above and below the map */
+    dreame-card-map {
+      max-height: max(240px, calc(100vh - 280px));
+    }
+    .layout > .map-note {
+      grid-row: 4;
+    }
+    .layout > .rooms {
+      grid-row: 5;
+    }
+    .layout > .segmented {
+      grid-area: 6 / 1 / auto / span 7;
+    }
+    .layout > .actions {
+      grid-area: 6 / 8 / auto / -1;
+    }
+    .layout > .tools {
+      grid-row: 7;
+    }
+    .layout > .quick {
+      grid-row: 8;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    /* Parts hidden in the config: their neighbours take the room */
+    .layout:not(:has(> .map-wrap)) {
+      grid-template-rows: none;
+    }
+    .layout:not(:has(> .tile)) > .status {
+      grid-column-start: 1;
+    }
+    .layout:not(:has(> .menu)) > .status,
+    .layout:not(:has(> .actions)) > .segmented {
+      grid-column-end: -1;
+    }
+    .layout:not(:has(> .segmented)) > .actions {
+      grid-column-start: 1;
+    }
+    /* Only card of the page (panel view): the map takes the height the rest leaves, never more than its shape */
+    :host([layout="panel"]) .layout {
+      height: max(480px, calc(var(--screen-height, 100vh) - var(--ha-space-3, 12px) - var(--safe-area-inset-bottom, 0px)));
+    }
+    :host([layout="panel"]) dreame-card-map {
+      max-height: 100%;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
