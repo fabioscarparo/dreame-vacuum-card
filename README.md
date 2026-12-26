@@ -180,7 +180,7 @@ If you added this repository as a custom repository before, you can keep it: the
 
 1. Copy [`dist/dreame-vacuum-card.js`](https://github.com/fabioscarparo/dreame-vacuum-card/blob/main/dist/dreame-vacuum-card.js) to `/config/www/dreame-vacuum-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**:
-   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.12`
+   - **URL**: `/local/dreame-vacuum-card.js?v=0.1.13`
    - **Resource type**: **JavaScript module**
 3. Increment `?v=` after each update to bust browser caches.
 
