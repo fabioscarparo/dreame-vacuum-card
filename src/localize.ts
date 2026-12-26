@@ -195,7 +195,7 @@ const it: Record<Key, string> = {
   "hint.all": "Pulisce tutte le stanze con le impostazioni attuali",
   "hint.rooms": "Tocca le stanze da pulire, nell'ordine",
   "hint.zone": "Trascina sulla mappa per disegnare una zona",
-  "hint.zone_edit": "Trascina una zona per spostarla, l'angolo per ridimensionarla",
+  "hint.zone_edit": "Trascina la zona o il suo angolo per modificarla",
   "hint.spot": "Tocca il punto da pulire",
   "hint.goto": "Tocca dove deve andare il robot",
 
@@ -369,7 +369,7 @@ const de: Record<Key, string> = {
   "hint.all": "Reinigt alle Räume mit den aktuellen Einstellungen",
   "hint.rooms": "Tippe die Räume in der gewünschten Reihenfolge an",
   "hint.zone": "Ziehe auf der Karte, um eine Zone zu zeichnen",
-  "hint.zone_edit": "Ziehe eine Zone, um sie zu verschieben, oder ihre Ecke, um die Größe zu ändern",
+  "hint.zone_edit": "Ziehe die Zone oder ihre Ecke, um sie anzupassen",
   "hint.spot": "Tippe auf die Stelle, die gereinigt werden soll",
   "hint.goto": "Tippe auf das Ziel des Roboters",
 
@@ -544,7 +544,7 @@ const fr: Record<Key, string> = {
   "hint.all": "Nettoie toutes les pièces avec les réglages actuels",
   "hint.rooms": "Touchez les pièces à nettoyer, dans l'ordre",
   "hint.zone": "Faites glisser sur la carte pour dessiner une zone",
-  "hint.zone_edit": "Faites glisser une zone pour la déplacer, son coin pour la redimensionner",
+  "hint.zone_edit": "Faites glisser la zone ou son coin pour l'ajuster",
   "hint.spot": "Touchez le point à nettoyer",
   "hint.goto": "Touchez l'endroit où le robot doit aller",
 
@@ -718,7 +718,7 @@ const es: Record<Key, string> = {
   "hint.all": "Limpia todas las habitaciones con los ajustes actuales",
   "hint.rooms": "Toca las habitaciones que quieres limpiar, en orden",
   "hint.zone": "Arrastra en el mapa para dibujar una zona",
-  "hint.zone_edit": "Arrastra una zona para moverla, o su esquina para cambiar su tamaño",
+  "hint.zone_edit": "Arrastra la zona o su esquina para ajustarla",
   "hint.spot": "Toca el punto que quieres limpiar",
   "hint.goto": "Toca a dónde debe ir el robot",
 
@@ -882,19 +882,19 @@ const es: Record<Key, string> = {
   "editor.section.menu": "Menú",
 };
 
-//Dutch
+// Dutch uses "je", as Home Assistant does.
 const nl: Record<Key, string> = {
   "mode.all": "Volledige woning",
   "mode.rooms": "Kamers",
   "mode.zone": "Zone",
-  "mode.spot": "Vlek",
+  "mode.spot": "Plek",
   "mode.goto": "Ga naar",
 
   "hint.all": "Maak elke kamer schoon volgens de huidige instellingen",
   "hint.rooms": "Tik op de kamers om ze in die volgorde schoon te maken",
   "hint.zone": "Sleep op de kaart om een zone te tekenen",
-  "hint.zone_edit": "Sleep een zone om deze te verplaatsen, of sleep een hoek om het formaat ervan te wijzigen",
-  "hint.spot": "Tik op de vlek om schoon te maken",
+  "hint.zone_edit": "Sleep een zone of de hoek ervan om aan te passen",
+  "hint.spot": "Tik op de plek die je wilt schoonmaken",
   "hint.goto": "Tik op de plek waar de robot naartoe moet gaan",
 
   "action.start": "Starten",
@@ -902,11 +902,11 @@ const nl: Record<Key, string> = {
   "action.resume": "Hervatten",
   "action.stop": "Stoppen",
   "action.dock": "Naar basis",
-  "action.locate": "Localiseer",
-  "action.clean_rooms": "{n} kamers schoonmaken",
-  "action.clean_room": "1 kamer schoonmaken",
-  "action.clean_zones": "{n} zones schoonmaken",
-  "action.clean_zone": "1 zone schoonmaken",
+  "action.locate": "Lokaliseren",
+  "action.clean_rooms": "{n} kamers reinigen",
+  "action.clean_room": "1 kamer reinigen",
+  "action.clean_zones": "{n} zones reinigen",
+  "action.clean_zone": "1 zone reinigen",
   "action.clean_spot": "Maak hier schoon",
   "action.go_here": "Ga hierheen",
   "action.clear": "Selectie opheffen",

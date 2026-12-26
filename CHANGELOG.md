@@ -2,6 +2,14 @@
 
 Every release of Dreame Card, newest first. Each one is also published as a [GitHub release](https://github.com/fabioscarparo/dreame-vacuum-card/releases) with the bundle attached.
 
+## [Unreleased]
+
+### Features
+- **Dutch**: the card is now available in Dutch. Thanks to @stego020472 (#3).
+
+### Fixes
+- **Zone hint**: in Italian, German, French, and Spanish the hint shown while editing a zone was cut off on phones. It is now shorter.
+
 ## [0.1.12] - 2026-12-24
 
 ### Features

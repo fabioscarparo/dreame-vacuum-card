@@ -152,7 +152,7 @@ Every control and diagnostic the robot exposes is organized into dialogs on desk
 ### Built for Home Assistant
 - **Native design language**: inherits Home Assistant light, dark, and custom themes, uses `<ha-form>` for the visual editor, and adapts cleanly from narrow mobile columns to wide desktop dashboards.
 - **Instant feedback**: state changes apply optimistically and reconcile automatically, rolling back after 5 s if the robot does not confirm.
-- **Accessible & localized**: full keyboard navigation, screen-reader semantics, Popover API menus, and **English**, **Italian**, **German**, **French**, and **Spanish** localization.
+- **Accessible & localized**: full keyboard navigation, screen-reader semantics, Popover API menus, and **English**, **Italian**, **German**, **French**, **Spanish**, and **Dutch** localization.
 
 ## Requirements
 
@@ -322,7 +322,7 @@ npm run check    # Typecheck (tsc), unit tests (node --test), and production bui
 | `src/features.ts` | Tile card features (`rooms`, `setting`, `station`) and the editors of the setting and station features. |
 | `src/editor.ts` | Visual card editor built on Home Assistant's `<ha-form>`. |
 | `src/debug.ts`, `src/redact.ts` | Diagnostic snapshot builder and client-side PII/secret redaction. |
-| `src/localize.ts` | English, Italian, German, French, and Spanish UI strings. |
+| `src/localize.ts` | English, Italian, German, French, Spanish, and Dutch UI strings. |
 | `src/styles.ts`, `src/types.ts` | Shared Lit stylesheets and local Home Assistant / geometry type definitions. |
 
 *All preview graphics in `images/` depict an anonymous robot in a synthetic floor plan, never a real home. Released under the MIT License. Not affiliated with Dreame or the `dreame-vacuum` integration.*
