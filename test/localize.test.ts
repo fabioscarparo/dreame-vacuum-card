@@ -36,6 +36,14 @@ test("regional languages use their base table, unknown ones English", () => {
   assert.equal(t(hassIn("ja"), "sheet.maintenance"), "Maintenance");
 });
 
+test("Home Assistant's Simplified Chinese locale uses the translated table", () => {
+  const hans = hassIn("zh-Hans");
+  assert.equal(t(hans, "sheet.maintenance"), "维护");
+  assert.equal(t(hans, "action.clean_rooms", { n: 3 }), "清洁 3 个房间");
+  assert.equal(t(hans, "consumable.confirm", { name: "主刷" }), "确定要重置主刷吗？");
+  assert.equal(t(hassIn("zh-Hant"), "sheet.maintenance"), "Maintenance");
+});
+
 test("names keep their capital inside German sentences only", () => {
   assert.equal(inSentence(hassIn("de"), "Hauptbürste"), "Hauptbürste");
   assert.equal(inSentence(hassIn("it"), "Spazzola principale"), "spazzola principale");
